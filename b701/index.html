@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>B701 räls – 3D-guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lugn verkstadsinstruktion, få ord, tydliga lägen
+   IDEA: Lego-liknande byggläge, liggande, 3D i helskärm, verktygsrutor i kanterna
+   PICTURE: själva rälsen i aluminium på trä, nya delar glöder orange
+   COLOUR and TYPE: aluminiumgrått, svart, Logosol-likt orange som signal; Barlow Condensed + Barlow
+   LAYOUT: delar uppifrån, tips från vänster, feedback från höger, pilar i nedre hörnen */
+:root{color-scheme:light dark;--bg:light-dark(#e9ecee,#15181b);--panel:light-dark(rgba(255,255,255,.96),rgba(30,33,37,.96));--ink:light-dark(#16191c,#eceef0);--mute:light-dark(#5d656d,#9ea6ae);--line:light-dark(#d3d8dc,#353a40);--acc:#ee6a24;--ok:#2e9d57;--sa:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif}
+#view{position:fixed;inset:0}
+#view canvas{width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tag{font-size:13px;color:var(--mute)}
+/* topp: delar */
+#pull{position:fixed;top:calc(10px + var(--st));left:50%;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:22px;border:0;background:var(--panel);box-shadow:0 2px 10px rgba(0,0,0,.18);font-weight:600;touch-action:none}
+#pull .cnt{background:var(--line);border-radius:11px;padding:0 8px;font-size:14px}
+#pull.all .cnt{background:var(--ok);color:#fff}
+#parts{position:fixed;left:0;right:0;top:0;z-index:7;background:var(--panel);box-shadow:0 6px 24px rgba(0,0,0,.25);border-radius:0 0 18px 18px;padding:calc(14px + var(--st)) max(16px,var(--sr)) 0 max(16px,var(--sa));max-height:78vh;display:flex;flex-direction:column;transform:translateY(-105%);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+#parts.open{transform:none}
+#parts header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;overflow:auto;padding:12px 2px}
+.card{display:grid;grid-template-rows:64px auto;gap:4px;text-align:left;padding:10px;border-radius:12px;border:2px solid var(--line);background:light-dark(#f3f4f5,#24282c);filter:grayscale(1);opacity:.75;transition:all .2s}
+.card svg{width:100%;height:64px}
+.card b{font-size:15px;line-height:1.2}
+.card .q{font:700 20px "Barlow Condensed",sans-serif}
+.card .n{font-size:12px;color:var(--mute)}
+.card.ok{filter:none;opacity:1;border-color:var(--ok);background:light-dark(#e8f6ed,#16301f)}
+.card.ok .q::after{content:" ✓";color:var(--ok)}
+.grip{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0 10px;border:0;background:none;width:100%;touch-action:none}
+.grip i{width:48px;height:5px;border-radius:3px;background:var(--line)}
+.grip span{font-size:13px;color:var(--mute)}
+#parts.done .grip span{color:var(--ok);font-weight:600}
+/* sidopaneler */
+.side{position:fixed;top:0;bottom:0;z-index:5;width:min(360px,86vw);background:var(--panel);box-shadow:0 0 24px rgba(0,0,0,.22);padding:calc(16px + var(--st)) 16px calc(16px + var(--sb));display:flex;flex-direction:column;gap:12px;overflow:auto;transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+#tips{left:0;transform:translateX(-102%);padding-left:max(16px,var(--sa))}
+#fb{right:0;transform:translateX(102%);padding-right:max(16px,var(--sr))}
+#tips.open,#fb.open{transform:none}
+.tab{position:fixed;top:50%;z-index:4;transform:translateY(-50%);width:44px;min-height:88px;border:0;background:var(--panel);box-shadow:0 2px 10px rgba(0,0,0,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;touch-action:none}
+#tipsTab{left:var(--sa);border-radius:0 14px 14px 0}
+#fbTab{right:var(--sr);border-radius:14px 0 0 14px}
+.tab .ic{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 16px Georgia,serif;background:var(--acc);color:#fff}
+.tab small{font-size:11px;writing-mode:vertical-rl;transform:rotate(180deg);color:var(--mute)}
+.badge{min-width:20px;height:20px;border-radius:10px;background:var(--acc);color:#fff;font-size:12px;display:grid;place-items:center;padding:0 5px}
+.x{align-self:flex-end;border:0;background:none;width:44px;height:44px;font-size:22px;margin:-8px -8px -16px 0}
+.tip{border-left:4px solid var(--acc);padding:4px 0 4px 12px}
+.tip.warn{border-color:#d33}
+.tip b{display:block}
+textarea{width:100%;min-height:110px;font:16px/1.4 Barlow,sans-serif;color:var(--ink);background:light-dark(#fff,#15181b);border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:16px;background:var(--line);padding:4px 6px 4px 12px;font-size:14px}
+.chip button{border:0;background:none;width:28px;height:28px}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--acc);color:#fff;font-weight:600}
+.btn[disabled]{opacity:.5}
+.note{border-top:1px solid var(--line);padding-top:8px;font-size:15px}
+.note .meta{font-size:12px;color:var(--mute)}
+.st{font-size:11px;border-radius:8px;padding:1px 7px;background:var(--line);margin-left:6px}
+.st.fixad{background:var(--ok);color:#fff}
+label.chk{display:flex;gap:8px;align-items:center;font-size:14px}
+label.chk input{width:20px;height:20px;accent-color:var(--acc)}
+/* botten */
+.nav{position:fixed;bottom:calc(14px + var(--sb));z-index:4;width:64px;height:64px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:26px;box-shadow:0 3px 12px rgba(0,0,0,.25)}
+.nav[disabled]{background:var(--panel);color:var(--mute)}
+#prev{left:calc(14px + var(--sa))}#next{right:calc(14px + var(--sr))}
+#bar{position:fixed;bottom:calc(14px + var(--sb));left:50%;transform:translateX(-50%);z-index:3;width:min(560px,calc(100vw - 190px));background:var(--panel);border-radius:16px;box-shadow:0 2px 12px rgba(0,0,0,.18);padding:8px 14px 10px;display:grid;gap:4px}
+#bar .top{display:flex;align-items:center;gap:10px}
+#bar h1{font:700 20px/1.1 "Barlow Condensed",sans-serif;margin:0;flex:1}
+#bar .rep{background:var(--acc);color:#fff;border-radius:8px;padding:0 8px;font-size:17px;vertical-align:2px}#bar .one{border:1px solid var(--line);color:var(--mute);border-radius:8px;padding:0 7px;font:600 13px Barlow,sans-serif;vertical-align:3px}
+#bar p{margin:0;font-size:14px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#play{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:none;flex:none}
+.prog{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.segs{display:flex;gap:4px;flex:1}
+.segs i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.segs i.d{background:var(--mute)}.segs i.c{background:var(--acc)}
+#scrub{width:100%;accent-color:var(--acc);height:20px;margin:0}
+#pick{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + var(--sb));z-index:3;background:var(--panel);border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.2);padding:8px 12px;font-size:14px;max-width:min(420px,80vw);display:none}
+#pick b{display:block}
+#rot{position:fixed;inset:0;z-index:9;background:var(--bg);display:none;place-items:center;text-align:center;padding:24px}
+#rot svg{width:90px;height:90px}
+@media(orientation:portrait) and (max-width:700px){#rot.show{display:grid}}
+@media(max-height:480px){#bar p{display:none}.nav{width:52px;height:52px}}
+@media(prefers-reduced-motion:reduce){#parts,.side{transition:none}}
+</style>
+</head>
+<body>
+<div id="view"></div>
+
+<button id="pull" aria-expanded="false" aria-controls="parts"><span>Delar</span><span class="cnt" id="pullCnt">0/0</span><span aria-hidden="true">▾</span></button>
+<section id="parts" aria-label="Delar för steget">
+  <header><h2 id="partsTitle">Delar</h2><span class="tag" id="partsSub">Tryck på varje del när du har hittat den.</span></header>
+  <div class="grid" id="grid"></div>
+  <button class="grip" id="partsGrip" aria-label="Stäng delar"><i></i><span id="gripTxt">Svep upp för att stänga</span></button>
+</section>
+
+<button class="tab" id="tipsTab" aria-label="Tips och tänk på" aria-controls="tips"><span class="ic">i</span><small>Tips</small></button>
+<aside class="side" id="tips" aria-label="Tips">
+  <button class="x" data-close="tips" aria-label="Stäng">×</button>
+  <h2 id="tipsTitle">Tips</h2>
+  <div id="tipsBody"></div>
+</aside>
+
+<button class="tab" id="fbTab" aria-label="Lämna feedback" aria-controls="fb"><span class="badge" id="fbCnt">0</span><small>Feedback</small></button>
+<aside class="side" id="fb" aria-label="Feedback">
+  <button class="x" data-close="fb" aria-label="Stäng">×</button>
+  <h2 id="fbTitle">Feedback</h2>
+  <span class="tag">Stämmer något inte? Skriv det här så rättas guiden. Klicka gärna på delen i 3D-vyn först.</span>
+  <div class="row" id="fbPartRow"><span class="tag">Gäller:</span><span class="chip" id="fbPart">Hela steget</span></div>
+  <textarea id="fbText" placeholder="T.ex. ”Det saknas en skruv här” eller ”Måttet stämmer inte”"></textarea>
+  <div class="row"><button class="btn" id="fbSend">Skicka</button><span class="tag" id="fbStatus"></span></div>
+  <label class="chk"><input type="checkbox" id="fbAll"> Visa feedback för alla steg</label>
+  <div id="fbList"></div>
+</aside>
+
+<button class="nav" id="prev" aria-label="Föregående steg">◀</button>
+<button class="nav" id="next" aria-label="Nästa steg">▶</button>
+<div id="bar">
+  <div class="top"><h1 id="title"></h1><button id="play" aria-label="Spela upp steget">▶</button></div>
+  <p id="txt"></p>
+  <div class="prog"><span id="stepNo"></span><div class="segs" id="segs"></div></div>
+  <input type="range" id="scrub" min="0" max="1000" value="1000" aria-label="Spola inom steget">
+</div>
+<div id="pick"></div>
+<div id="rot"><div><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4"><rect x="30" y="15" width="40" height="70" rx="6"/><path d="M78 40a28 28 0 0 1-8 36M74 76h-8v-8"/></svg><h2>Vrid telefonen</h2><p class="tag">Guiden fungerar bäst liggande.</p><button class="btn" id="rotOk">Fortsätt ändå</button></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+// ---------- innehåll ----------
+const KIT='00-00134-DIV';
+const S={tubes:1,joint:2,jointR:3,end:4,endR:5,shelf:6,shelfR:7,fix:8,fixR:9,level:10};
+const OV=[[1.2,1.05,2.7],[1.97,0.1,0]];
+const STEPS=[
+ {t:"Innan du börjar",x:"Så här ser rälsen ut när den är klar. Kontrollera att du har verktygen.",cam:[[1.6,2.4,4.0],[1.97,0.1,0]],
+  parts:[["tool","Hylsnyckel 13 mm","För M8",1,"Förslag"],["tool","Hylsnyckel 10 mm","För M6",1,"Förslag"],["tool","Momentnyckel","M8 fläns: 25,5 Nm",1,"Förslag"],["level","Vattenpass","",1,"Eget"],["wood","Fyrskärning 100×100","Längd ca 1,2 m",4,"Eget virke"]],
+  tips:[["warn","Tunga lyft","Var alltid två personer. Bär skyddshandskar, risk för klämskador."],["","Extrautrustning","Har du tillbehör? Läs deras monteringsanvisningar först, de kan ändra ordningen."],["","Förbered platsen","Rälsen ska stå plant på fyrskärningar under hyllorna. Ordna platsen innan du börjar."],["","Verktygen","Manualen anger inga verktyg. Listan här är ett förslag utifrån skruvdimensionerna."]]},
+ {t:"Lägg ut rälsrören",x:"Två sidor. Varje sida: 1330 + 1330 + 1270 mm. Lägg dem på plats, skarva i nästa steg.",cam:[[1.0,1.8,3.0],[1.97,0.1,0]],
+  parts:[["tube","Rälsrör 1330 mm","",4,"Saknas i manualen"],["tube","Rälsrör 1270 mm","",2,"Saknas i manualen"]],
+  tips:[["warn","Två personer","Rören är långa och otympliga. Bär dem tillsammans."],["","Ordningen på rören","1330 – 1330 – 1270 mm är tolkat från ritningen på sid 16 i manualen. Kontrollera."]]},
+ {t:"Skarva rören",one:"1 av 4",x:"Styrstift i rörändan, skjut ihop rören och skruva fast skarvbeslaget.",cam:[[1.05,0.38,1.0],[1.33,0.12,0.45]],
+  sub:"Antal totalt för alla skarvar",
+  parts:[["plate","Skarvbeslag","Antal anges inte",null,"Saknas i manualen"],["bolt","Flänsskruv M8×50","",18,KIT],["nut","Mutter M8","",18,KIT],["washer","Bricka M8","",18,KIT],["pin","Styrstift 4×30","",6,KIT]],
+  tips:[["","Släta skarvar","Justera rören så att mötena blir så skarvfria som möjligt innan du drar åt."],["","Dra på muttersidan","Skruvförband ska dras åt på muttersidan när det går."],["","Moment","M8 flänsskruv med mutter: 25,5 Nm."]]},
+ {t:"Gör likadant på övriga skarvar",rep:"×3",of:S.joint,x:"Samma moment som förra steget, på de tre andra skarvarna.",cam:OV,
+  tips:[["","Kontrollera skarvarna","Känn med handen över varje skarv. Den ska vara slät innan du går vidare."]]},
+ {t:"Gavelplatta och fot",one:"1 av 4",x:"Skruva fast gavelplattan i rälsänden. Skruva i ställfoten underifrån.",cam:[[-0.5,0.35,0.95],[0,0.08,0.45]],
+  sub:"Antal totalt för alla fyra ändar",
+  parts:[["plate","Gavelplatta","",4,"Saknas i manualen"],["foot","Ställfot","Syns i bild, saknas i listan",4,"Saknas i manualen"],["bolt","Flänsskruv M8×35","",12,KIT],["nut","Mutter M8","",12,KIT],["nut","Mutter M6","",4,KIT]],
+  tips:[["","Grovjustera foten","Skruva foten så att rälsen står ungefär plant. Finjusteringen kommer i sista steget."],["","Måttet 22 mm","Manualen visar ett mått på 22 mm vid rälsänden utan att säga vad det gäller. Kontrollera mot originalet."]]},
+ {t:"Gör likadant i övriga ändar",rep:"×3",of:S.end,x:"Gavelplatta och fot i de tre andra rälsändarna.",cam:OV,
+  tips:[["","Båda sidor","Glöm inte ändarna på andra sidan rälsen."]]},
+ {t:"Bygg den första hyllan",one:"1 av 3",x:"En profil och två stödbeslag. Fyrkantsmuttrar i spåret, skruva fast beslagen.",cam:[[0.15,1.25,1.45],[0.7,0.72,0]],
+  sub:"Antal totalt för alla tre hyllorna",
+  parts:[["shelf","Hyllprofil","",3,"Saknas i manualen"],["bracket","Stödbeslag","",6,"Saknas i manualen"],["bolt","Flänsskruv M8×40","",9,"Påse"],["bolt","Flänsskruv M8×60","",3,"Påse"],["sqnut","Fyrkantsmutter M8","",12,"Påse"],["sleeve","Distanshylsa 12×8×21","",2,"Påse"]],
+  tips:[["","Fyrkantsmuttrarna","Skjut in muttrarna i profilens spår innan du sätter skruven."],["","Distanshylsan","Hylsan träs på M8×60 där förstoringen i manualen visar den."],["","Kolla antalet","Manualen anger 3 st M8×60 men bara 2 distanshylsor. Stämmer det?"]]},
+ {t:"Bygg två hyllor till",rep:"×2",of:S.shelf,x:"Bygg de två andra hyllorna på samma sätt.",cam:[[1.97,2.0,2.9],[1.97,0.6,0]],
+  tips:[["","Lika hyllor","Alla tre hyllorna byggs likadant."]]},
+ {t:"Skruva fast första hyllan",one:"1 av 3",x:"Lägg hyllan på rälsen. Fyrkantsmuttrar i rälsens spår, skruva fast.",cam:[[0.2,0.75,1.25],[0.7,0.18,0.25]],
+  sub:"Antal totalt för alla tre hyllorna",
+  parts:[["bolt","Flänsskruv M8×16","",12,"Påse"],["sqnut","Fyrkantsmutter M8","",12,"Påse"]],
+  tips:[["","Avståndet","1270 mm mellan hyllorna (centrum till centrum) är tolkat från ett mått i manualen. Kontrollera."]]},
+ {t:"Skruva fast de andra två",rep:"×2",of:S.fix,x:"Samma sak med de två andra hyllorna, 1270 mm isär.",cam:[[1.97,2.0,3.0],[1.97,0.12,0]],
+  tips:[["","Rakt och parallellt","Kontrollera att rälsrören fortfarande är parallella när alla hyllor sitter."]]},
+ {t:"Justera i våg",x:"Ställ på fyrskärningarna och justera tills rälsen är i våg på längden och tvärs.",cam:[[1.3,1.0,1.8],[1.97,0.15,0]],
+  parts:[["wood","Fyrskärning 100×100","",4,"Eget virke"],["screw","Skruv 4,8×40","",24,"Påse"],["level","Vattenpass","",1,"Eget"]],
+  tips:[["warn","Kritiskt moment","Det här avgör sågverkets precision. Lägg extra tid här."],["","Avlasta rälsen","Lasten från stockarna får inte gå genom rälsrören. Stöd under hyllorna."],["","Gör så här","Lägg vattenpasset på en hylla, justera, och upprepa på alla hyllor."],["","Flytta sågen senare","Ligger fyrskärningarna kvar kan du flytta sågen och ställa tillbaka den utan ny justering."]]}
+];
+const N=STEPS.length;
+
+// ---------- ikoner ----------
+const ICON={
+ bolt:'<g stroke="currentColor" stroke-width="3" fill="none"><path d="M30 22h18v20H30z"/><path d="M34 42h10v34H34z"/><path d="M34 50l10 4M34 58l10 4M34 66l10 4"/></g>',
+ nut:'<path d="M40 14l22 12v26L40 64 18 52V26z" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="40" cy="39" r="9" fill="none" stroke="currentColor" stroke-width="3"/>',
+ sqnut:'<rect x="18" y="18" width="44" height="44" rx="3" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="40" cy="40" r="9" fill="none" stroke="currentColor" stroke-width="3"/>',
+ washer:'<circle cx="40" cy="40" r="24" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="40" cy="40" r="9" fill="none" stroke="currentColor" stroke-width="3"/>',
+ pin:'<rect x="14" y="34" width="52" height="12" rx="6" fill="none" stroke="currentColor" stroke-width="3"/>',
+ sleeve:'<rect x="22" y="26" width="36" height="28" rx="4" fill="none" stroke="currentColor" stroke-width="3"/><ellipse cx="22" cy="40" rx="5" ry="14" fill="none" stroke="currentColor" stroke-width="3"/>',
+ screw:'<g stroke="currentColor" stroke-width="3" fill="none"><path d="M26 24h28M40 24v42l-4 8"/><path d="M34 34l12 4M34 44l12 4M34 54l12 4"/></g>',
+ tube:'<g stroke="currentColor" stroke-width="3" fill="none"><path d="M8 34l16-10h50L58 34z"/><path d="M8 34h50v18H8zM58 34l16-10v18L58 52"/></g>',
+ plate:'<g stroke="currentColor" stroke-width="3" fill="none"><rect x="14" y="22" width="52" height="36" rx="4"/><circle cx="26" cy="40" r="4"/><circle cx="54" cy="40" r="4"/></g>',
+ foot:'<g stroke="currentColor" stroke-width="3" fill="none"><path d="M40 14v38"/><path d="M34 22l12 4M34 32l12 4M34 42l12 4"/><rect x="22" y="52" width="36" height="12" rx="4" fill="currentColor"/></g>',
+ shelf:'<g stroke="currentColor" stroke-width="3" fill="none"><path d="M6 46l10-8h58l-10 8zM6 46v8h58v-8M64 54l10-8v-8"/></g>',
+ bracket:'<g stroke="currentColor" stroke-width="3" fill="none"><path d="M14 58h44v-14H14z"/><path d="M30 44L46 12l8 4-10 28"/></g>',
+ tool:'<g stroke="currentColor" stroke-width="3" fill="none"><path d="M18 62l28-28"/><circle cx="54" cy="26" r="12"/><path d="M50 18l8 8"/></g>',
+ level:'<g stroke="currentColor" stroke-width="3" fill="none"><rect x="8" y="30" width="64" height="20" rx="3"/><rect x="32" y="34" width="16" height="12" rx="6" fill="#7ed957"/></g>',
+ wood:'<g stroke="currentColor" stroke-width="3" fill="none"><path d="M10 36l12-10h48l-12 10zM10 36v22h48V36M58 58l12-10V26"/></g>'
+};
+const svg=k=>`<svg viewBox="0 0 80 80" aria-hidden="true">${ICON[k]||ICON.plate}</svg>`;
+
+// ---------- 3D ----------
+const host=document.getElementById('view');
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));host.appendChild(R.domElement);
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(40,1,0.02,60);
+const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*0.49;
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a8f94,0.85));
+const sun=new THREE.DirectionalLight(0xffffff,0.85);sun.position.set(3,6,4);scene.add(sun);
+const fill=new THREE.DirectionalLight(0xffffff,0.3);fill.position.set(-4,3,-3);scene.add(fill);
+const grid=new THREE.GridHelper(9,36,0x9aa3ad,0xb9c0c6);grid.position.set(1.97,-0.02,0);grid.material.transparent=true;grid.material.opacity=0.4;scene.add(grid);
+
+// färger efter produktbilden: aluminiumgrå räls, svarta gavlar/fötter, ljust trä, orange detaljer
+const C={alu:[0xc9ced3,0.6,0.38],zinc:[0xd8dcdf,0.75,0.3],black:[0x26292c,0.25,0.6],rubber:[0x1b1c1e,0,0.9],wood:[0xd8b682,0,0.85],lev:[0xf2c200,0.1,0.5],vial:[0x7ed957,0,0.3],orange:[0xee6a24,0.1,0.55]};
+const mk=k=>new THREE.MeshStandardMaterial({color:C[k][0],metalness:C[k][1],roughness:C[k][2]});
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const objs=[];
+function mesh(geo,k){const m=new THREE.Mesh(geo,mk(k));m.userData.base=m.material;return m}
+const box=(w,h,d,k)=>mesh(new THREE.BoxGeometry(w,h,d),k);
+const cyl=(r,h,k,s)=>mesh(new THREE.CylinderGeometry(r,r,h,s||16),k);
+function info(o,i){o.userData.info=i;o.traverse(c=>c.userData.info=i);return o}
+function bolt(len,axis,i){
+  const g=new THREE.Group();
+  const s=cyl(0.004,len,'zinc');s.position.y=len/2;g.add(s);
+  const h=cyl(0.0075,0.006,'zinc',6);h.position.y=-0.003;g.add(h);
+  const r={x:['z',-Math.PI/2],'-x':['z',Math.PI/2],z:['x',Math.PI/2],'-z':['x',-Math.PI/2],'-y':['x',Math.PI]}[axis];
+  if(r)g.rotation[r[0]]=r[1];
+  return info(g,i);
+}
+function add(o,parent,track,i){if(i)info(o,i);(parent||scene).add(o);objs.push({o,first:track[0].s,track});return o}
+const T=(s,a,b)=>({s,a,b:b||a});
+const I=(name,spec,art)=>({name,spec,art});
+
+// rälsrör
+const LEN=[1.33,1.33,1.27],X0=[0,1.33,2.66],RY=0.12,GZ=0.45;
+for(const s of [1,-1])LEN.forEach((L,i)=>{const p=V(X0[i]+L/2,RY,s*GZ);add(box(L-0.004,0.08,0.05,'alu'),null,[T(S.tubes,p.clone().add(V(0,0.5,0)),p)],I(`Rälsrör ${Math.round(L*1000)} mm`,'Fyrkantsrör med spår för fyrkantsmuttrar.','Saknas i manualen'))});
+// skarvar: första är närsteget, resten upprepningen
+let k=0;
+for(const s of [1,-1])for(const j of [1.33,2.66]){
+  const st=k++===0?S.joint:S.jointR,pz=s*(GZ+0.029);
+  add(cyl(0.004,0.03,'zinc'),null,[T(st,V(j,RY+0.25,s*GZ),V(j,RY,s*GZ))],I('Styrstift 4×30','Centrerar rören i skarven.',KIT)).rotation.z=Math.PI/2;
+  add(box(0.24,0.06,0.008,'alu'),null,[T(st,V(j,RY,pz+s*0.35),V(j,RY,pz))],I('Skarvbeslag','Håller ihop rören i skarven.','Saknas i manualen'));
+  for(const dx of [-0.07,0.07])add(bolt(0.05,s>0?'-z':'z',I('Flänsskruv M8×50','Med bricka och mutter M8. 25,5 Nm.',KIT)),null,[T(st,V(j+dx,RY,pz+s*0.5),V(j+dx,RY,pz+s*0.004))]);
+}
+// gavlar
+k=0;
+for(const s of [1,-1])for(const [x,d] of [[-0.006,-1],[3.936,1]]){
+  const st=k++===0?S.end:S.endR;
+  add(box(0.012,0.15,0.12,'black'),null,[T(st,V(x+d*0.4,0.085,s*GZ),V(x,0.085,s*GZ))],I('Gavelplatta','Avslutar rälsänden och bär ställfoten.','Saknas i manualen'));
+  for(const dz of [-0.025,0.025])add(bolt(0.035,d>0?'-x':'x',I('Flänsskruv M8×35','Med mutter M8.',KIT)),null,[T(st,V(x+d*0.5,RY,s*GZ+dz),V(x+d*0.006,RY,s*GZ+dz))]);
+  const f=new THREE.Group();const pad=cyl(0.02,0.012,'rubber',20);pad.position.y=0.006;f.add(pad);const th=cyl(0.003,0.04,'zinc');th.position.y=0.03;f.add(th);
+  add(f,null,[T(st,V(x+d*0.03,-0.35,s*GZ),V(x+d*0.03,0.0,s*GZ))],I('Ställfot','Låses med mutter M6.','Saknas i manualen'));
+}
+// hyllor: bygg (närsteg + upprepning), sedan fäst (närsteg + upprepning)
+const SX=[0.70,1.97,3.24],UP=0.55,SY=0.2;
+SX.forEach((x,i)=>{
+  const bs=i?S.shelfR:S.shelf,fs=i?S.fixR:S.fix;
+  const g=new THREE.Group();add(g,null,[T(bs,V(x,SY+UP,0)),T(fs,V(x,SY+UP,0),V(x,SY,0))]);
+  add(box(0.10,0.05,0.86,'alu'),g,[T(bs,V(0,0.4,0),V(0,0,0))],I('Hyllprofil','U-profil som stocken vilar på.','Saknas i manualen'));
+  for(const s of [-1,1]){
+    const br=new THREE.Group();br.add(box(0.16,0.07,0.06,'alu'));
+    const fin=box(0.04,0.16,0.012,'black');fin.position.set(0,0.09,s*0.012);fin.rotation.x=s*0.35;br.add(fin);
+    add(br,g,[T(bs,V(0,0,s*(GZ+0.4)),V(0,0,s*GZ))],I('Stödbeslag','Hyllans ändbeslag mot rälsen.','Saknas i manualen'));
+    for(const dx of [-0.035,0.035]){
+      add(bolt(0.04,'-y',I('Flänsskruv M8×40','Med fyrkantsmutter i profilens spår.','Påse')),g,[T(bs,V(dx,0.45,s*(GZ-0.02)),V(dx,0.04,s*(GZ-0.02)))]);
+      add(box(0.013,0.006,0.013,'zinc'),g,[T(bs,V(dx,-0.3,s*(GZ-0.02)),V(dx,-0.03,s*(GZ-0.02)))],I('Fyrkantsmutter M8','Skjuts in i spåret.','Påse'));
+      add(bolt(0.016,s>0?'-z':'z',I('Flänsskruv M8×16','Fäster hyllan mot rälsen.','Påse')),null,[T(fs,V(x+dx,RY,s*(GZ+0.45)),V(x+dx,RY,s*(GZ+0.026)))]);
+    }
+  }
+});
+// våg
+[0.08,...SX].forEach(x=>add(box(0.1,0.1,1.25,'wood'),null,[T(S.level,V(x,-0.6,0),V(x,0.03,0))],I('Fyrskärning 100×100','Eget virke. Bär lasten under hyllorna.','Eget')));
+const lev=new THREE.Group();lev.add(box(0.06,0.04,0.6,'lev'));const vial=box(0.03,0.012,0.06,'vial');vial.position.y=0.024;lev.add(vial);
+add(lev,null,[T(S.level,V(1.97,0.9,0),V(1.97,SY+0.045,0))],I('Vattenpass','Bubblan i mitten = i våg.','Eget'));
+
+// material per läge
+const GHOST=new THREE.MeshStandardMaterial({color:0xaab2ba,transparent:true,opacity:0.42,depthWrite:false});
+objs.forEach(e=>e.o.traverse(c=>{if(c.isMesh){c.userData.glow=c.userData.base.clone();c.userData.glow.emissive=new THREE.Color(0xee6a24);c.userData.glow.emissiveIntensity=0.2}}));
+const newParts=s=>objs.filter(q=>q.track.some(k=>k.s===s));
+let cur=0,t=1,playing=false,camFrom=null,camT=1,pulse=0;
+const ease=x=>x<.5?2*x*x:1-(-2*x+2)**2/2;
+function apply(){
+  const eff=cur===0?99:cur,np=newParts(cur);
+  objs.forEach(e=>{
+    const o=e.o;let tr=null;for(const k of e.track)if(k.s<=eff)tr=k;
+    if(!tr){o.visible=false;return}
+    o.visible=true;
+    if(tr.s<eff)o.position.copy(tr.b);
+    else{const idx=np.indexOf(e),st=Math.min(idx/np.length,1)*0.6,lt=Math.max(0,Math.min(1,(t-st)/0.4));o.position.lerpVectors(tr.a,tr.b,ease(lt))}
+    if(o.parent!==scene)return;
+    const isNew=cur>0&&e.track.some(k=>k.s===cur);
+    const ref=STEPS[cur].of&&e.track.some(k=>k.s===STEPS[cur].of);
+    const mode=isNew?'glow':(ref?'base':(cur>0&&e.first<cur?'ghost':'base'));
+    o.traverse(c=>{if(c.isMesh)c.material=mode==='ghost'?GHOST:c.userData[mode]});
+  });
+}
+function camGo(){const c=STEPS[cur].cam;camFrom={p:cam.position.clone(),t:ctl.target.clone(),P:V(...c[0]),T:V(...c[1])};camT=0}
+
+// ---------- UI ----------
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let checked={};try{checked=JSON.parse(localStorage.getItem('b701-checked-v2')||'{}')}catch(e){}
+const saveChecked=()=>{try{localStorage.setItem('b701-checked-v2',JSON.stringify(checked))}catch(e){}};
+const key=(s,i)=>s+':'+i;
+function renderParts(){
+  const st=STEPS[cur];
+  if(!st.parts){
+    $('partsTitle').textContent=`Delar · steg ${cur}`;$('partsSub').textContent='';
+    $('grid').innerHTML=`<p style="grid-column:1/-1;margin:8px 0">Inga nya delar. Du använder samma delar som i steg ${st.of}.</p>`;
+    $('pullCnt').textContent='samma';$('pull').classList.add('all');$('parts').classList.add('done');$('gripTxt').textContent='Svep upp och fortsätt';return;
+  }
+  $('partsSub').textContent=(st.sub?st.sub+'. ':'')+'Tryck på varje del när du har hittat den.';
+  const P=st.parts;
+  $('partsTitle').textContent=cur?`Delar · steg ${cur}`:'Verktyg och material';
+  $('grid').innerHTML=P.map((p,i)=>`<button class="card${checked[key(cur,i)]?' ok':''}" data-i="${i}" aria-pressed="${!!checked[key(cur,i)]}">${svg(p[0])}<span><span class="q">${p[3]==null?'?':p[3]+' st'}</span><br><b>${esc(p[1])}</b><br><span class="n">${esc(p[2]?p[2]+' · ':'')}Art.nr: ${esc(p[4])}</span></span></button>`).join('');
+  const n=P.filter((_,i)=>checked[key(cur,i)]).length,all=n===P.length;
+  $('pullCnt').textContent=`${n}/${P.length}`;$('pull').classList.toggle('all',all);$('parts').classList.toggle('done',all);
+  $('gripTxt').textContent=all?'Alla delar klara · svep upp och fortsätt':'Svep upp för att stänga';
+}
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b)return;const k=key(cur,+b.dataset.i);checked[k]=!checked[k];saveChecked();renderParts()});
+function renderTips(){$('tipsTitle').textContent=cur?`Tips · steg ${cur}`:'Innan du börjar';$('tipsBody').innerHTML=STEPS[cur].tips.map(x=>`<div class="tip ${x[0]}"><b>${esc(x[1])}</b>${esc(x[2])}</div>`).join('<br>')}
+function ui(){
+  const s=STEPS[cur];
+  $('title').innerHTML=esc(s.t)+(s.rep?` <span class="rep">${s.rep}</span>`:'')+(s.one?` <span class="one">${s.one}</span>`:'');
+  $('txt').textContent=s.x;
+  $('stepNo').textContent=cur?`Steg ${cur} / ${N-1}`:`Start · ${N-1} steg`;
+  $('segs').innerHTML=STEPS.slice(1).map((_,i)=>`<i class="${i+1<cur?'d':i+1===cur?'c':''}"></i>`).join('');
+  $('prev').disabled=cur===0;$('next').disabled=cur===N-1;
+  $('play').textContent=playing?'❚❚':'▶';$('play').disabled=cur===0;
+  $('pick').style.display='none';
+  renderParts();renderTips();renderFb();
+}
+function go(i){cur=Math.max(0,Math.min(N-1,i));t=cur===0?1:0;playing=cur>0;selPart=null;camGo();ui();apply()}
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
+$('play').onclick=()=>{if(t>=1)t=0;playing=!playing;ui()};
+$('scrub').oninput=e=>{t=e.target.value/1000;playing=false;$('play').textContent='▶';apply()};
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+
+// paneler och svep
+const panels={parts:$('parts'),tips:$('tips'),fb:$('fb')};
+function setOpen(name,open){
+  for(const k in panels)if(k!==name&&open)panels[k].classList.remove('open');
+  panels[name].classList.toggle('open',open);
+  $('pull').setAttribute('aria-expanded',panels.parts.classList.contains('open'));
+  if(name==='fb'&&open)setTimeout(()=>$('fbText').focus({preventScroll:true}),320);
+}
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>setOpen(b.dataset.close,false));
+// svep: el = det man drar i, name = panel, dir = axel och riktning som öppnar
+function swipe(el,name,axis,sign,tapToggle){
+  let s=null;
+  el.addEventListener('pointerdown',e=>{s=[e.clientX,e.clientY];el.setPointerCapture(e.pointerId)});
+  el.addEventListener('pointerup',e=>{
+    if(!s)return;const d=(axis==='y'?e.clientY-s[1]:e.clientX-s[0])*sign;s=null;
+    if(Math.abs(d)<8){if(tapToggle!=null)setOpen(name,tapToggle==='toggle'?!panels[name].classList.contains('open'):tapToggle);return}
+    if(d>30)setOpen(name,true);if(d<-30)setOpen(name,false);
+  });
+  el.addEventListener('pointercancel',()=>s=null);
+}
+swipe($('pull'),'parts','y',1,'toggle');
+swipe($('partsGrip'),'parts','y',1,false);
+swipe($('tipsTab'),'tips','x',1,'toggle');
+swipe($('fbTab'),'fb','x',-1,'toggle');
+// svep för att stänga sidopanelerna
+swipe($('tipsTitle'),'tips','x',1,null);swipe($('fbTitle'),'fb','x',-1,null);
+
+// välj del i 3D
+let selPart=null;
+const ray=new THREE.Raycaster(),mp=new THREE.Vector2();let down=null;
+R.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
+R.domElement.addEventListener('pointerup',e=>{
+  if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;
+  for(const k in panels)panels[k].classList.remove('open');
+  const r=R.domElement.getBoundingClientRect();
+  mp.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mp,cam);
+  const hit=ray.intersectObjects(scene.children,true).find(h=>h.object.visible&&h.object.isMesh&&h.object.material!==GHOST);
+  const inf=hit&&hit.object.userData.info;const pk=$('pick');
+  if(!inf){pk.style.display='none';selPart=null;renderFbPart();return}
+  selPart=inf.name;renderFbPart();
+  pk.innerHTML=`<b>${esc(inf.name)}</b>${esc(inf.spec)} <span class="tag">Art.nr: ${esc(inf.art)}</span>`;pk.style.display='block';
+});
+
+// ---------- feedback ----------
+let db=null,user=null,notes=[],names={},canWrite=true;
+function renderFbPart(){$('fbPart').innerHTML=selPart?`${esc(selPart)}<button aria-label="Ta bort val">×</button>`:'Hela steget';const b=$('fbPart').querySelector('button');if(b)b.onclick=()=>{selPart=null;renderFbPart()}}
+function renderFb(){
+  $('fbTitle').textContent=cur?`Feedback · steg ${cur}`:'Feedback · start';
+  renderFbPart();
+  const all=$('fbAll').checked,list=notes.filter(n=>all||n.step===cur);
+  $('fbCnt').textContent=notes.filter(n=>n.step===cur&&n.status!=='fixad').length;
+  $('fbList').innerHTML=db?(list.length?list.map(n=>`<div class="note"><div class="meta">${esc(names[n.author]||'Någon')} · ${new Date(n.createdAt).toLocaleString('sv-SE',{dateStyle:'short',timeStyle:'short'})} · steg ${n.step}${n.part?' · '+esc(n.part):''}<span class="st ${n.status==='fixad'?'fixad':''}">${n.status==='fixad'?'Fixad':'Ny'}</span></div>${esc(n.text)}${n.reply?`<div class="tag">Svar: ${esc(n.reply)}</div>`:''}</div>`).join(''):'<p class="tag">Ingen feedback här än.</p>'):'';
+}
+$('fbAll').onchange=renderFb;
+async function resolveNames(){if(!user||!user.profiles)return;const ids=[...new Set(notes.map(n=>n.author).filter(Boolean))];if(!ids.length)return;try{const ps=await user.profiles(ids);for(const id of ids)names[id]=(ps[id]&&ps[id].name)||'Någon';renderFb()}catch(e){}}
+$('fbSend').onclick=async()=>{
+  const text=$('fbText').value.trim();if(!text)return;
+  const doc={step:cur,stepTitle:STEPS[cur].t,part:selPart||'',text:text.slice(0,2000),status:'ny',createdAt:new Date().toISOString(),cam:[cam.position.x,cam.position.y,cam.position.z].map(v=>+v.toFixed(2))};
+  if(!db||!canWrite){
+    const msg=`B701-guiden, steg ${cur} (${STEPS[cur].t})${selPart?', del: '+selPart:''}: ${text}`;
+    try{await navigator.clipboard.writeText(msg);$('fbStatus').textContent='Kunde inte spara. Texten är kopierad, skicka den som sms.'}catch(e){$('fbStatus').textContent='Kunde inte spara här. Skicka texten som sms istället.'}
+    return;
+  }
+  $('fbSend').disabled=true;$('fbStatus').textContent='Skickar…';
+  try{if(user&&user.id){const id=await user.id();if(id)doc.author=id}await db.collection('feedback').add(doc);$('fbText').value='';$('fbStatus').textContent='Tack! Skickat.'}
+  catch(e){if(e&&e.code==='invalid_argument'){canWrite=false;$('fbStatus').textContent='Du har bara läsbehörighet. Be ägaren ge dig rollen Contributor.'}else $('fbStatus').textContent='Gick inte att skicka. Försök igen.'}
+  $('fbSend').disabled=false;
+};
+(async()=>{
+  if(typeof claude!=='undefined'){try{user=await claude.use('user')}catch(e){}
+  try{db=await claude.use('db')}catch(e){}}
+  if(!db){$('fbStatus').textContent='Tryck Kopiera och skicka texten som sms. Steg och del följer med.';$('fbSend').textContent='Kopiera';return}
+  if(user&&user.can){try{const w=await user.can('data.write');if(w===false){canWrite=false;$('fbStatus').textContent='Du kan läsa feedback men inte skriva. Be ägaren om rollen Contributor.';$('fbSend').textContent='Kopiera'}}catch(e){}}
+  const timer=setTimeout(()=>{if(!notes.length)$('fbList').innerHTML='<p class="tag">Feedback kan inte hämtas just nu.</p>'},10000);
+  db.collection('feedback').orderBy('createdAt','desc').onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(timer);notes=s.docs.map(d=>({id:d.id,...d.data()}));renderFb();resolveNames()},()=>{clearTimeout(timer);$('fbList').innerHTML='<p class="tag">Feedback kan inte hämtas just nu.</p>'});
+})();
+
+// liggande-tips
+const rot=$('rot');let rotOk=false;try{rotOk=sessionStorage.getItem('b701-rot')==='1'}catch(e){}
+if(!rotOk)rot.classList.add('show');
+$('rotOk').onclick=()=>{rot.classList.remove('show');try{sessionStorage.setItem('b701-rot','1')}catch(e){}};
+
+// ---------- loop ----------
+function size(){const w=host.clientWidth,h=host.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(size).observe(host);size();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+cam.position.set(...STEPS[0].cam[0]);ctl.target.set(...STEPS[0].cam[1]);
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(0.05,(now-last)/1000);last=now;
+  if(playing){t=Math.min(1,t+dt/(reduce?0.3:3.2));if(t>=1){playing=false;$('play').textContent='▶'}apply();$('scrub').value=Math.round(t*1000)}
+  if(cur===S.level&&t>0.6)lev.rotation.x=Math.sin((t-0.6)*14)*0.05*(1-t);
+  if(cur>0&&!reduce){pulse+=dt;const k=0.16+0.12*Math.sin(pulse*4);objs.forEach(e=>e.o.traverse(c=>{if(c.isMesh&&c.material===c.userData.glow)c.material.emissiveIntensity=k}))}
+  if(camT<1&&camFrom){camT=Math.min(1,camT+dt/(reduce?0.05:1.1));const k=ease(camT);cam.position.lerpVectors(camFrom.p,camFrom.P,k);ctl.target.lerpVectors(camFrom.t,camFrom.T,k)}
+  ctl.update();R.render(scene,cam);requestAnimationFrame(loop);
+}
+ui();apply();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
