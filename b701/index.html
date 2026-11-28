@@ -60,6 +60,7 @@ h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0}
 textarea{width:100%;min-height:110px;font:16px/1.4 Barlow,sans-serif;color:var(--ink);background:light-dark(#fff,#15181b);border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .chip{display:inline-flex;align-items:center;gap:6px;border-radius:16px;background:var(--line);padding:4px 6px 4px 12px;font-size:14px}
+.ty{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:none;font-size:14px}.ty.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chip button{border:0;background:none;width:28px;height:28px}
 .btn{min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--acc);color:#fff;font-weight:600}
 .btn[disabled]{opacity:.5}
@@ -116,7 +117,9 @@ label.chk input{width:20px;height:20px;accent-color:var(--acc)}
   <h2 id="fbTitle">Feedback</h2>
   <span class="tag">Stämmer något inte? Skriv det här så rättas guiden. Klicka gärna på delen i 3D-vyn först.</span>
   <div class="row" id="fbPartRow"><span class="tag">Gäller:</span><span class="chip" id="fbPart">Hela steget</span></div>
+  <div class="row" id="fbType" role="radiogroup" aria-label="Typ av fel"></div>
   <textarea id="fbText" placeholder="T.ex. ”Det saknas en skruv här” eller ”Måttet stämmer inte”"></textarea>
+  <input id="fbName" placeholder="Ditt namn" autocomplete="given-name" style="font:16px Barlow,sans-serif;color:var(--ink);background:light-dark(#fff,#15181b);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px">
   <div class="row"><button class="btn" id="fbSend">Skicka</button><span class="tag" id="fbStatus"></span></div>
   <label class="chk"><input type="checkbox" id="fbAll"> Visa feedback för alla steg</label>
   <div id="fbList"></div>
@@ -330,7 +333,7 @@ function ui(){
   $('pick').style.display='none';
   renderParts();renderTips();renderFb();
 }
-function go(i){cur=Math.max(0,Math.min(N-1,i));t=cur===0?1:0;playing=cur>0;selPart=null;camGo();ui();apply()}
+function go(i){cur=Math.max(0,Math.min(N-1,i));t=cur===0?1:0;playing=cur>0;selPart=null;selArt='';camGo();ui();apply()}
 $('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
 $('play').onclick=()=>{if(t>=1)t=0;playing=!playing;ui()};
 $('scrub').oninput=e=>{t=e.target.value/1000;playing=false;$('play').textContent='▶';apply()};
@@ -364,7 +367,7 @@ swipe($('fbTab'),'fb','x',-1,'toggle');
 swipe($('tipsTitle'),'tips','x',1,null);swipe($('fbTitle'),'fb','x',-1,null);
 
 // välj del i 3D
-let selPart=null;
+let selPart=null,selArt='';
 const ray=new THREE.Raycaster(),mp=new THREE.Vector2();let down=null;
 R.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
 R.domElement.addEventListener('pointerup',e=>{
@@ -375,7 +378,7 @@ R.domElement.addEventListener('pointerup',e=>{
   const hit=ray.intersectObjects(scene.children,true).find(h=>h.object.visible&&h.object.isMesh&&h.object.material!==GHOST);
   const inf=hit&&hit.object.userData.info;const pk=$('pick');
   if(!inf){pk.style.display='none';selPart=null;renderFbPart();return}
-  selPart=inf.name;renderFbPart();
+  selPart=inf.name;selArt=inf.art||'';renderFbPart();
   pk.innerHTML=`<b>${esc(inf.name)}</b>${esc(inf.spec)} <span class="tag">Art.nr: ${esc(inf.art)}</span>`;pk.style.display='block';
 });
 
@@ -391,23 +394,38 @@ function renderFb(){
 }
 $('fbAll').onchange=renderFb;
 async function resolveNames(){if(!user||!user.profiles)return;const ids=[...new Set(notes.map(n=>n.author).filter(Boolean))];if(!ids.length)return;try{const ps=await user.profiles(ids);for(const id of ids)names[id]=(ps[id]&&ps[id].name)||'Någon';renderFb()}catch(e){}}
+// Sätt adressen till Google Apps Script-webbappen här. Tom = kopiera till sms.
+const SHEET_URL='';
+const TYPES=['Saknas del','Fel del eller antal','Fel mått','Otydligt','Annat'];let selType='';
+$('fbType').innerHTML=TYPES.map(t=>`<button class="ty" role="radio" aria-checked="false">${t}</button>`).join('');
+$('fbType').onclick=e=>{const b=e.target.closest('.ty');if(!b)return;selType=b.classList.contains('on')?'':b.textContent;document.querySelectorAll('.ty').forEach(x=>{const on=x.textContent===selType;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)})};
+try{$('fbName').value=localStorage.getItem('b701-name')||''}catch(e){}
+function resetFb(){$('fbText').value='';selType='';document.querySelectorAll('.ty').forEach(x=>{x.classList.remove('on');x.setAttribute('aria-checked','false')})}
 $('fbSend').onclick=async()=>{
-  const text=$('fbText').value.trim();if(!text)return;
-  const doc={step:cur,stepTitle:STEPS[cur].t,part:selPart||'',text:text.slice(0,2000),status:'ny',createdAt:new Date().toISOString(),cam:[cam.position.x,cam.position.y,cam.position.z].map(v=>+v.toFixed(2))};
-  if(!db||!canWrite){
-    const msg=`B701-guiden, steg ${cur} (${STEPS[cur].t})${selPart?', del: '+selPart:''}: ${text}`;
-    try{await navigator.clipboard.writeText(msg);$('fbStatus').textContent='Kunde inte spara. Texten är kopierad, skicka den som sms.'}catch(e){$('fbStatus').textContent='Kunde inte spara här. Skicka texten som sms istället.'}
-    return;
+  const text=$('fbText').value.trim();if(!text){$('fbStatus').textContent='Skriv vad som är fel först.';return}
+  const name=$('fbName').value.trim();try{localStorage.setItem('b701-name',name)}catch(e){}
+  const camv=[cam.position.x,cam.position.y,cam.position.z].map(v=>+v.toFixed(2));
+  const row={step:cur,stepTitle:STEPS[cur].t,part:selPart||'Hela steget',art:selArt,type:selType||'Annat',text:text.slice(0,2000),name:name.slice(0,60),cam:camv.join(', '),device:`${innerWidth}×${innerHeight}, ${/Mobi|Android|iPhone/.test(navigator.userAgent)?'mobil':'dator'}`};
+  if(db&&canWrite){
+    $('fbSend').disabled=true;$('fbStatus').textContent='Skickar…';
+    const doc={step:cur,stepTitle:row.stepTitle,part:selPart||'',text:row.text,type:row.type,status:'ny',createdAt:new Date().toISOString(),cam:camv};
+    try{if(user&&user.id){const id=await user.id();if(id)doc.author=id}await db.collection('feedback').add(doc);resetFb();$('fbStatus').textContent='Tack! Skickat.'}
+    catch(e){if(e&&e.code==='invalid_argument'){canWrite=false;$('fbStatus').textContent='Du har bara läsbehörighet.'}else $('fbStatus').textContent='Gick inte att skicka. Försök igen.'}
+    $('fbSend').disabled=false;return;
   }
-  $('fbSend').disabled=true;$('fbStatus').textContent='Skickar…';
-  try{if(user&&user.id){const id=await user.id();if(id)doc.author=id}await db.collection('feedback').add(doc);$('fbText').value='';$('fbStatus').textContent='Tack! Skickat.'}
-  catch(e){if(e&&e.code==='invalid_argument'){canWrite=false;$('fbStatus').textContent='Du har bara läsbehörighet. Be ägaren ge dig rollen Contributor.'}else $('fbStatus').textContent='Gick inte att skicka. Försök igen.'}
-  $('fbSend').disabled=false;
+  if(SHEET_URL){
+    $('fbSend').disabled=true;$('fbStatus').textContent='Skickar…';
+    try{await fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(row)});resetFb();$('fbStatus').textContent='Tack! Skickat.'}
+    catch(e){$('fbStatus').textContent='Gick inte att skicka. Kontrollera nätet och försök igen.'}
+    $('fbSend').disabled=false;return;
+  }
+  const msg=`B701-guiden · steg ${cur} (${row.stepTitle}) · del: ${row.part}${row.art?' ('+row.art+')':''} · typ: ${row.type}\n${text}${name?'\n/'+name:''}`;
+  try{await navigator.clipboard.writeText(msg);$('fbStatus').textContent='Kopierat. Skicka texten som sms.'}catch(e){$('fbStatus').textContent='Kunde inte kopiera. Skicka texten som sms.'}
 };
 (async()=>{
   if(typeof claude!=='undefined'){try{user=await claude.use('user')}catch(e){}
   try{db=await claude.use('db')}catch(e){}}
-  if(!db){$('fbStatus').textContent='Tryck Kopiera och skicka texten som sms. Steg och del följer med.';$('fbSend').textContent='Kopiera';return}
+  if(!db){$('fbAll').closest('label').style.display='none';if(!SHEET_URL){$('fbStatus').textContent='Tryck Kopiera och skicka texten som sms. Steg och del följer med.';$('fbSend').textContent='Kopiera'}else $('fbStatus').textContent='Feedbacken sparas direkt i feedbackarket.';return}
   if(user&&user.can){try{const w=await user.can('data.write');if(w===false){canWrite=false;$('fbStatus').textContent='Du kan läsa feedback men inte skriva. Be ägaren om rollen Contributor.';$('fbSend').textContent='Kopiera'}}catch(e){}}
   const timer=setTimeout(()=>{if(!notes.length)$('fbList').innerHTML='<p class="tag">Feedback kan inte hämtas just nu.</p>'},10000);
   db.collection('feedback').orderBy('createdAt','desc').onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(timer);notes=s.docs.map(d=>({id:d.id,...d.data()}));renderFb();resolveNames()},()=>{clearTimeout(timer);$('fbList').innerHTML='<p class="tag">Feedback kan inte hämtas just nu.</p>'});
