@@ -113,9 +113,9 @@ label.chk input{width:20px;height:20px;accent-color:var(--acc)}
 <body>
 <div id="view"></div>
 
-<button id="pull" aria-expanded="false" aria-controls="parts"><span>Delar</span><span class="cnt" id="pullCnt">0/0</span><span aria-hidden="true">▾</span></button>
-<section id="parts" aria-label="Delar för steget">
-  <header><h2 id="partsTitle">Delar</h2><span class="tag" id="partsSub">Tryck på varje del när du har hittat den.</span></header>
+<button id="pull" aria-expanded="false" aria-controls="parts"><span>Verktyg och material</span><span class="cnt" id="pullCnt">0/0</span><span aria-hidden="true">▾</span></button>
+<section id="parts" aria-label="Verktyg och material för steget">
+  <header><h2 id="partsTitle">Verktyg och material</h2><span class="tag" id="partsSub">Tryck på varje del när du har hittat den.</span></header>
   <div class="grid" id="grid"></div>
   <button class="grip" id="partsGrip" aria-label="Stäng delar"><i></i><span id="gripTxt">Svep upp för att stänga</span></button>
 </section>
@@ -160,7 +160,7 @@ label.chk input{width:20px;height:20px;accent-color:var(--acc)}
     <div class="row"><button class="btn" id="introTour">Visa hur skärmen fungerar</button><button class="btn" id="introGo" style="background:none;color:var(--ink);border:1px solid var(--line)">Börja direkt</button></div>
   </div>
   <button class="btn" id="introDone" style="position:absolute;left:50%;top:42%;transform:translate(-50%,-50%)">Jag förstår</button>
-  <div class="co up" data-t="pull"><b>Delar</b>Dra ner och bocka av delarna innan du börjar steget.</div>
+  <div class="co up" data-t="pull"><b>Verktyg och material</b>Dra ner och bocka av det du behöver innan du börjar steget.</div>
   <div class="co left" data-t="tipsTab"><b>Tips</b>Svep höger för råd och varningar.</div>
   <div class="co right" data-t="fbTab"><b>Feedback</b>Svep vänster om något inte stämmer.</div>
   <div class="co down" data-t="bar"><b>Steget</b>Vad du ska göra. ▶ spelar upp, reglaget spolar.</div>
@@ -170,6 +170,7 @@ label.chk input{width:20px;height:20px;accent-color:var(--acc)}
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
 <script>
 {
 // ---------- innehåll ----------
@@ -240,14 +241,43 @@ R.setPixelRatio(Math.min(devicePixelRatio,2));host.appendChild(R.domElement);
 const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(40,1,0.02,60);
 const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*0.49;
-scene.add(new THREE.HemisphereLight(0xffffff,0x8a8f94,0.85));
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a8f94,0.45));
 const sun=new THREE.DirectionalLight(0xffffff,0.85);sun.position.set(3,6,4);scene.add(sun);
 const fill=new THREE.DirectionalLight(0xffffff,0.3);fill.position.set(-4,3,-3);scene.add(fill);
 const grid=new THREE.GridHelper(9,36,0x9aa3ad,0xb9c0c6);grid.position.set(1.97,-0.02,0);grid.material.transparent=true;grid.material.opacity=0.4;scene.add(grid);
 
 // färger efter produktbilden: aluminiumgrå räls, svarta gavlar/fötter, ljust trä, orange detaljer
-const C={alu:[0xc9ced3,0.6,0.38],zinc:[0xd8dcdf,0.75,0.3],black:[0x26292c,0.25,0.6],rubber:[0x1b1c1e,0,0.9],wood:[0xd8b682,0,0.85],lev:[0xf2c200,0.1,0.5],vial:[0x7ed957,0,0.3],orange:[0xee6a24,0.1,0.55]};
-const mk=k=>new THREE.MeshStandardMaterial({color:C[k][0],metalness:C[k][1],roughness:C[k][2]});
+// ytor efter verkligheten: borstad aluminium med spår, svart pulverlack, ljust trä, förzinkat stål
+R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
+if(THREE.RoomEnvironment){const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(new THREE.RoomEnvironment(),0.04).texture}
+function tex(w,h,draw,rx,ry){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx||1,ry||1);t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());return t}
+const rnd=(a,b)=>a+Math.random()*(b-a);
+// borstad aluminium: fina längsgående streck och två T-spår per sida
+const aluMap=tex(512,128,(g,w,h)=>{g.fillStyle='#c9cdd1';g.fillRect(0,0,w,h);for(let i=0;i<900;i++){g.strokeStyle=`rgba(${Math.random()<.5?'255,255,255':'60,66,72'},${rnd(.03,.09)})`;g.lineWidth=rnd(.4,1.2);const y=rnd(0,h);g.beginPath();g.moveTo(rnd(-w,0),y);g.lineTo(rnd(w,2*w),y+rnd(-.6,.6));g.stroke()}
+  for(const y of [.3,.7]){g.fillStyle='rgba(40,44,48,.75)';g.fillRect(0,h*y-5,w,10);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(0,h*y+5,w,1.5)}},1,1);
+const aluRough=tex(512,128,(g,w,h)=>{g.fillStyle='#6e6e6e';g.fillRect(0,0,w,h);for(let i=0;i<500;i++){g.strokeStyle=`rgba(${Math.random()<.5?255:0},${Math.random()<.5?255:0},${Math.random()<.5?255:0},.05)`;const y=rnd(0,h);g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}});
+const aluPlain=tex(512,128,(g,w,h)=>{g.fillStyle='#c9cdd1';g.fillRect(0,0,w,h);for(let i=0;i<700;i++){g.strokeStyle=`rgba(${Math.random()<.5?'255,255,255':'60,66,72'},${rnd(.03,.08)})`;g.lineWidth=rnd(.4,1.1);const y=rnd(0,h);g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}});
+// pulverlack: fin struktur
+const coatMap=tex(128,128,(g,w,h)=>{g.fillStyle='#2a2d30';g.fillRect(0,0,w,h);for(let i=0;i<2500;i++){g.fillStyle=`rgba(255,255,255,${rnd(0,.05)})`;g.fillRect(rnd(0,w),rnd(0,h),1,1)}},2,2);
+// trä: årsringar längs virket och lite kvist
+const woodMap=tex(1024,128,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#d9b98a');gr.addColorStop(.5,'#e3c597');gr.addColorStop(1,'#d2ae7c');g.fillStyle=gr;g.fillRect(0,0,w,h);
+  for(let i=0;i<70;i++){g.strokeStyle=`rgba(${rnd(120,160)|0},${rnd(80,105)|0},${rnd(40,60)|0},${rnd(.08,.25)})`;g.lineWidth=rnd(.6,2.2);let y=rnd(0,h);g.beginPath();g.moveTo(0,y);for(let x=0;x<=w;x+=32){y+=rnd(-1.2,1.2);g.lineTo(x,y)}g.stroke()}
+  for(let k=0;k<2;k++){const x=rnd(100,w-100),y=rnd(30,h-30);const rg=g.createRadialGradient(x,y,1,x,y,rnd(8,14));rg.addColorStop(0,'rgba(90,55,25,.8)');rg.addColorStop(1,'rgba(90,55,25,0)');g.fillStyle=rg;g.beginPath();g.ellipse(x,y,16,9,0,0,7);g.fill()}});
+// förzinkat: svag fläckighet
+const zincMap=tex(64,64,(g,w,h)=>{g.fillStyle='#d6dadd';g.fillRect(0,0,w,h);for(let i=0;i<60;i++){g.fillStyle=`rgba(${Math.random()<.5?'255,255,255':'120,130,140'},${rnd(.05,.15)})`;g.beginPath();g.arc(rnd(0,w),rnd(0,h),rnd(2,7),0,7);g.fill()}});
+[aluMap,aluPlain,coatMap,woodMap,zincMap].forEach(t=>t.encoding=THREE.sRGBEncoding);
+const C={
+ alu:{map:aluMap,roughnessMap:aluRough,metalness:.85,roughness:.42,color:0xffffff},
+ aluP:{map:aluPlain,roughnessMap:aluRough,metalness:.85,roughness:.42,color:0xffffff},
+ zinc:{map:zincMap,metalness:.9,roughness:.32,color:0xffffff},
+ black:{map:coatMap,metalness:.2,roughness:.55,color:0xffffff},
+ rubber:{color:0x1b1c1e,metalness:0,roughness:.9},
+ wood:{map:woodMap,metalness:0,roughness:.85,color:0xffffff},
+ lev:{color:0xf2c200,metalness:.1,roughness:.5},
+ vial:{color:0x7ed957,metalness:0,roughness:.2},
+ orange:{color:0xee6a24,metalness:.1,roughness:.55}
+};
+const mk=k=>{const m=new THREE.MeshStandardMaterial(Object.assign({},C[k]));if(!C[k].map)m.color.convertSRGBToLinear();return m};
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const objs=[];
 function mesh(geo,k){const m=new THREE.Mesh(geo,mk(k));m.userData.base=m.material;return m}
@@ -274,7 +304,7 @@ let k=0;
 for(const s of [1,-1])for(const j of [1.33,2.66]){
   const st=k++===0?S.joint:S.jointR,pz=s*(GZ+0.029);
   add(cyl(0.004,0.03,'zinc'),null,[T(st,V(j,RY+0.25,s*GZ),V(j,RY,s*GZ))],I('Styrstift 4×30','Centrerar rören i skarven.',KIT)).rotation.z=Math.PI/2;
-  add(box(0.24,0.06,0.008,'alu'),null,[T(st,V(j,RY,pz+s*0.35),V(j,RY,pz))],I('Skarvbeslag','Håller ihop rören i skarven.','Saknas i manualen'));
+  add(box(0.24,0.06,0.008,'aluP'),null,[T(st,V(j,RY,pz+s*0.35),V(j,RY,pz))],I('Skarvbeslag','Håller ihop rören i skarven.','Saknas i manualen'));
   for(const dx of [-0.07,0.07])add(bolt(0.05,s>0?'-z':'z',I('Flänsskruv M8×50','Med bricka och mutter M8. 25,5 Nm.',KIT)),null,[T(st,V(j+dx,RY,pz+s*0.5),V(j+dx,RY,pz+s*0.004))]);
 }
 // gavlar
@@ -293,7 +323,7 @@ SX.forEach((x,i)=>{
   const g=new THREE.Group();add(g,null,[T(bs,V(x,SY+UP,0)),T(fs,V(x,SY+UP,0),V(x,SY,0))]);
   add(box(0.10,0.05,0.86,'alu'),g,[T(bs,V(0,0.4,0),V(0,0,0))],I('Hyllprofil','U-profil som stocken vilar på.','Saknas i manualen'));
   for(const s of [-1,1]){
-    const br=new THREE.Group();br.add(box(0.16,0.07,0.06,'alu'));
+    const br=new THREE.Group();br.add(box(0.16,0.07,0.06,'aluP'));
     const fin=box(0.04,0.16,0.012,'black');fin.position.set(0,0.09,s*0.012);fin.rotation.x=s*0.35;br.add(fin);
     add(br,g,[T(bs,V(0,0,s*(GZ+0.4)),V(0,0,s*GZ))],I('Stödbeslag','Hyllans ändbeslag mot rälsen.','Saknas i manualen'));
     for(const dx of [-0.035,0.035]){
@@ -310,7 +340,9 @@ add(lev,null,[T(S.level,V(1.97,0.9,0),V(1.97,SY+0.045,0))],I('Vattenpass','Bubbl
 
 // material per läge
 const GHOST=new THREE.MeshStandardMaterial({color:0xaab2ba,transparent:true,opacity:0.42,depthWrite:false});
-objs.forEach(e=>e.o.traverse(c=>{if(c.isMesh){c.userData.glow=c.userData.base.clone();c.userData.glow.emissive=new THREE.Color(0xee6a24);c.userData.glow.emissiveIntensity=0.2}}));
+// nya delar: verklig yta + orange kontur, så att materialet syns
+const EDGE=new THREE.LineBasicMaterial({color:0xee6a24,transparent:true,opacity:1,depthTest:false});EDGE.color.convertSRGBToLinear();GHOST.color.convertSRGBToLinear();
+objs.forEach(e=>e.o.traverse(c=>{if(c.isMesh&&!c.userData.edge){const l=new THREE.LineSegments(new THREE.EdgesGeometry(c.geometry,30),EDGE);l.renderOrder=2;l.visible=false;l.raycast=()=>{};c.add(l);c.userData.edge=l}}));
 const newParts=s=>objs.filter(q=>q.track.some(k=>k.s===s));
 let cur=0,t=1,playing=false,camFrom=null,camT=1,pulse=0;
 const ease=x=>x<.5?2*x*x:1-(-2*x+2)**2/2;
@@ -326,7 +358,7 @@ function apply(){
     const isNew=cur>0&&e.track.some(k=>k.s===cur);
     const ref=STEPS[cur].of&&e.track.some(k=>k.s===STEPS[cur].of);
     const mode=isNew?'glow':(ref?'base':(cur>0&&e.first<cur?'ghost':'base'));
-    o.traverse(c=>{if(c.isMesh)c.material=mode==='ghost'?GHOST:c.userData[mode]});
+    o.traverse(c=>{if(c.isMesh){c.material=mode==='ghost'?GHOST:c.userData.base;c.userData.edge.visible=mode==='glow'}});
   });
 }
 function camGo(){const c=STEPS[cur].cam;camFrom={p:cam.position.clone(),t:ctl.target.clone(),P:V(...c[0]),T:V(...c[1])};camT=0}
@@ -340,13 +372,13 @@ const key=(s,i)=>s+':'+i;
 function renderParts(){
   const st=STEPS[cur];
   if(!st.parts){
-    $('partsTitle').textContent=`Delar · steg ${cur}`;$('partsSub').textContent='';
+    $('partsTitle').textContent=`Verktyg och material · steg ${cur}`;$('partsSub').textContent='';
     $('grid').innerHTML=`<p style="grid-column:1/-1;margin:8px 0">Inga nya delar. Du använder samma delar som i steg ${st.of}.</p>`;
     $('pullCnt').textContent='samma';$('pull').classList.add('all');$('parts').classList.add('done');$('gripTxt').textContent='Svep upp och fortsätt';return;
   }
   $('partsSub').textContent=(st.sub?st.sub+'. ':'')+'Tryck på varje del när du har hittat den.';
   const P=st.parts;
-  $('partsTitle').textContent=cur?`Delar · steg ${cur}`:'Verktyg och material';
+  $('partsTitle').textContent=cur?`Verktyg och material · steg ${cur}`:'Verktyg och material';
   $('grid').innerHTML=P.map((p,i)=>`<button class="card${checked[key(cur,i)]?' ok':''}" data-i="${i}" aria-pressed="${!!checked[key(cur,i)]}">${svg(p[0])}<span><span class="q">${p[3]==null?'?':p[3]+' st'}</span><br><b>${esc(p[1])}</b><br><span class="n">${esc(p[2]?p[2]+' · ':'')}Art.nr: ${esc(p[4])}</span></span></button>`).join('');
   const n=P.filter((_,i)=>checked[key(cur,i)]).length,all=n===P.length;
   $('pullCnt').textContent=`${n}/${P.length}`;$('pull').classList.toggle('all',all);$('parts').classList.toggle('done',all);
@@ -505,7 +537,7 @@ function loop(now){
   const dt=Math.min(0.05,(now-last)/1000);last=now;
   if(playing){t=Math.min(1,t+dt/(reduce?0.3:3.2));if(t>=1){playing=false;$('play').textContent='▶'}apply();$('scrub').value=Math.round(t*1000)}
   if(cur===S.level&&t>0.6)lev.rotation.x=Math.sin((t-0.6)*14)*0.05*(1-t);
-  if(cur>0&&!reduce){pulse+=dt;const k=0.16+0.12*Math.sin(pulse*4);objs.forEach(e=>e.o.traverse(c=>{if(c.isMesh&&c.material===c.userData.glow)c.material.emissiveIntensity=k}))}
+  if(cur>0&&!reduce){pulse+=dt;EDGE.opacity=0.55+0.45*Math.sin(pulse*4)}
   if(camT<1&&camFrom){camT=Math.min(1,camT+dt/(reduce?0.05:1.1));const k=ease(camT);cam.position.lerpVectors(camFrom.p,camFrom.P,k);ctl.target.lerpVectors(camFrom.t,camFrom.T,k)}
   ctl.update();R.render(scene,cam);requestAnimationFrame(loop);
 }
