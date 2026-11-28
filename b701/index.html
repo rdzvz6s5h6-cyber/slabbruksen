@@ -87,6 +87,22 @@ label.chk input{width:20px;height:20px;accent-color:var(--acc)}
 #scrub{width:100%;accent-color:var(--acc);height:20px;margin:0}
 #pick{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + var(--sb));z-index:3;background:var(--panel);border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.2);padding:8px 12px;font-size:14px;max-width:min(420px,80vw);display:none}
 #pick b{display:block}
+#help{position:fixed;top:calc(10px + var(--st));left:calc(10px + var(--sa));z-index:6;width:44px;height:44px;border-radius:50%;border:0;background:var(--panel);box-shadow:0 2px 10px rgba(0,0,0,.18);font:700 20px Barlow,sans-serif}
+#intro{position:fixed;inset:0;z-index:8;background:rgba(15,18,21,.55);display:none}
+#intro.show{display:block}
+#intro .co,#introDone{display:none}#intro.tour .co,#intro.tour #introDone{display:block}#intro.tour .card0{display:none}
+#intro .card0{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(380px,calc(100vw - 240px));min-width:250px;background:var(--panel);border-radius:16px;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+#intro .card0 h2{font-size:26px;margin-bottom:6px}
+#intro .card0 p{margin:0 0 10px;font-size:15px}
+#intro .card0 .tag{display:block;margin-bottom:14px}
+.co{position:absolute;pointer-events:none;max-width:190px;background:var(--acc);color:#fff;border-radius:10px;padding:7px 10px;font-size:13px;line-height:1.3;box-shadow:0 3px 12px rgba(0,0,0,.3)}
+.co b{display:block;font-size:14px}
+.co::after{content:"";position:absolute;border:7px solid transparent}
+.co.up::after{bottom:100%;left:var(--ax,50%);transform:translateX(-50%);border-bottom-color:var(--acc)}
+.co.down::after{top:100%;left:var(--ax,50%);transform:translateX(-50%);border-top-color:var(--acc)}
+.co.left::after{right:100%;top:50%;transform:translateY(-50%);border-right-color:var(--acc)}
+.co.right::after{left:100%;top:50%;transform:translateY(-50%);border-left-color:var(--acc)}
+@media(max-height:480px){#intro .card0{padding:12px 16px}#intro .card0 h2{font-size:21px}#intro .card0 p{font-size:14px;margin-bottom:6px}.co{font-size:12px;max-width:160px;padding:5px 8px}}
 #rot{position:fixed;inset:0;z-index:9;background:var(--bg);display:none;place-items:center;text-align:center;padding:24px}
 #rot svg{width:90px;height:90px}
 @media(orientation:portrait) and (max-width:700px){#rot.show{display:grid}}
@@ -134,6 +150,22 @@ label.chk input{width:20px;height:20px;accent-color:var(--acc)}
   <input type="range" id="scrub" min="0" max="1000" value="1000" aria-label="Spola inom steget">
 </div>
 <div id="pick"></div>
+<button id="help" aria-label="Visa guide till skärmen">?</button>
+<div id="intro" role="dialog" aria-modal="true" aria-labelledby="introT">
+  <div class="card0">
+    <h2 id="introT">Grattis till din Logosol B701!</h2>
+    <p id="introSteps"></p>
+    <p>Dra i bilden för att vrida, nyp eller scrolla för att zooma. Tryck på en del för att se vad den heter.</p>
+    <span class="tag">Inofficiell demo. Följ alltid originalmanualen.</span>
+    <div class="row"><button class="btn" id="introTour">Visa hur skärmen fungerar</button><button class="btn" id="introGo" style="background:none;color:var(--ink);border:1px solid var(--line)">Börja direkt</button></div>
+  </div>
+  <button class="btn" id="introDone" style="position:absolute;left:50%;top:42%;transform:translate(-50%,-50%)">Jag förstår</button>
+  <div class="co up" data-t="pull"><b>Delar</b>Dra ner och bocka av delarna innan du börjar steget.</div>
+  <div class="co left" data-t="tipsTab"><b>Tips</b>Svep höger för råd och varningar.</div>
+  <div class="co right" data-t="fbTab"><b>Feedback</b>Svep vänster om något inte stämmer.</div>
+  <div class="co down" data-t="bar"><b>Steget</b>Vad du ska göra. ▶ spelar upp, reglaget spolar.</div>
+  <div class="co down" data-t="next"><b>Nästa</b>Pilarna byter steg.</div>
+</div>
 <div id="rot"><div><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4"><rect x="30" y="15" width="40" height="70" rx="6"/><path d="M78 40a28 28 0 0 1-8 36M74 76h-8v-8"/></svg><h2>Vrid telefonen</h2><p class="tag">Guiden fungerar bäst liggande.</p><button class="btn" id="rotOk">Fortsätt ändå</button></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
@@ -430,6 +462,33 @@ $('fbSend').onclick=async()=>{
   const timer=setTimeout(()=>{if(!notes.length)$('fbList').innerHTML='<p class="tag">Feedback kan inte hämtas just nu.</p>'},10000);
   db.collection('feedback').orderBy('createdAt','desc').onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(timer);notes=s.docs.map(d=>({id:d.id,...d.data()}));renderFb();resolveNames()},()=>{clearTimeout(timer);$('fbList').innerHTML='<p class="tag">Feedback kan inte hämtas just nu.</p>'});
 })();
+
+// intro-guide
+const realSteps=STEPS.length-1;
+$('introSteps').textContent=`Rälsen monteras i ${realSteps} steg. I varje steg ser du vilka delar som behövs, var de sitter och hur de monteras. Upprepade moment visas först en gång på nära håll, sedan resten i översikt.`;
+function placeCo(){
+  const W=innerWidth,H=innerHeight;
+  document.querySelectorAll('#intro .co').forEach(c=>{
+    const r=$(c.dataset.t).getBoundingClientRect(),cw=c.offsetWidth,ch=c.offsetHeight,g=12;let x,y,ax=null;
+    if(c.classList.contains('up')){x=r.left+r.width/2-cw/2;y=r.bottom+g}
+    else if(c.classList.contains('down')){x=r.left+r.width/2-cw/2;y=r.top-ch-g}
+    else if(c.classList.contains('left')){x=r.right+g;y=r.top+r.height/2-ch/2}
+    else{x=r.left-cw-g;y=r.top+r.height/2-ch/2}
+    const cx=Math.max(8,Math.min(W-cw-8,x));
+    if(c.classList.contains('up')||c.classList.contains('down'))ax=(r.left+r.width/2-cx)+'px';
+    c.style.left=cx+'px';c.style.top=Math.max(8,Math.min(H-ch-8,y))+'px';
+    if(ax)c.style.setProperty('--ax',ax);
+  });
+}
+function showIntro(tour){for(const k in panels)panels[k].classList.remove('open');const el=$('intro');el.classList.add('show');el.classList.toggle('tour',!!tour);if(tour){placeCo();$('introDone').focus()}else $('introTour').focus()}
+function hideIntro(){$('intro').classList.remove('show','tour');try{localStorage.setItem('b701-intro','1')}catch(e){}}
+$('introGo').onclick=hideIntro;$('introDone').onclick=hideIntro;$('introTour').onclick=()=>showIntro(true);$('help').onclick=()=>showIntro(true);
+$('intro').addEventListener('click',e=>{if(e.target.id==='intro')hideIntro()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('intro').classList.contains('show'))hideIntro()});
+addEventListener('resize',()=>{if($('intro').classList.contains('tour'))placeCo()});
+let seen=false;try{seen=localStorage.getItem('b701-intro')==='1'}catch(e){}
+if(!seen)requestAnimationFrame(()=>showIntro(false));
+$('rotOk').addEventListener('click',()=>{if($('intro').classList.contains('tour'))placeCo()});
 
 // liggande-tips
 const rot=$('rot');let rotOk=false;try{rotOk=sessionStorage.getItem('b701-rot')==='1'}catch(e){}
