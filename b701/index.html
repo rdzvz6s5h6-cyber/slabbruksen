@@ -47,12 +47,13 @@ h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0}
 #tips{left:0;transform:translateX(-102%);padding-left:max(16px,var(--sa))}
 #fb{right:0;transform:translateX(102%);padding-right:max(16px,var(--sr))}
 #tips.open,#fb.open{transform:none}
-.tab{position:fixed;top:50%;z-index:4;transform:translateY(-50%);width:44px;min-height:88px;border:0;background:var(--panel);box-shadow:0 2px 10px rgba(0,0,0,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;touch-action:none}
-#tipsTab{left:var(--sa);border-radius:0 14px 14px 0}
-#fbTab{right:var(--sr);border-radius:14px 0 0 14px}
-.tab .ic{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 16px Georgia,serif;background:var(--acc);color:#fff}
-.tab small{font-size:11px;writing-mode:vertical-rl;transform:rotate(180deg);color:var(--mute)}
-.badge{min-width:20px;height:20px;border-radius:10px;background:var(--acc);color:#fff;font-size:12px;display:grid;place-items:center;padding:0 5px}
+.tab{position:fixed;top:50%;z-index:4;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:var(--panel);box-shadow:0 2px 12px rgba(0,0,0,.22);display:grid;place-items:center;touch-action:none;padding:0}
+#tipsTab{left:calc(10px + var(--sa))}
+#fbTab{right:calc(10px + var(--sr))}
+.tab svg{width:24px;height:24px}
+.tab small{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:5px;font-size:11px;font-weight:600;color:var(--mute);white-space:nowrap;pointer-events:none}
+.badge{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:var(--acc);color:#fff;font-size:12px;display:grid;place-items:center;padding:0 5px}
+.badge:empty,.badge[data-n="0"]{display:none}
 .x{align-self:flex-end;border:0;background:none;width:44px;height:44px;font-size:22px;margin:-8px -8px -16px 0}
 .tip{border-left:4px solid var(--acc);padding:4px 0 4px 12px}
 .tip.warn{border-color:#d33}
@@ -75,6 +76,7 @@ label.chk input{width:20px;height:20px;accent-color:var(--acc)}
 .nav[disabled]{background:var(--panel);color:var(--mute)}
 #prev{left:calc(14px + var(--sa))}#next{right:calc(14px + var(--sr))}
 #bar{position:fixed;bottom:calc(14px + var(--sb));left:50%;transform:translateX(-50%);z-index:3;width:min(560px,calc(100vw - 190px));background:var(--panel);border-radius:16px;box-shadow:0 2px 12px rgba(0,0,0,.18);padding:8px 14px 10px;display:grid;gap:4px}
+#bar .sec{font-size:12px;font-weight:600;color:var(--acc);margin-bottom:-2px}
 #bar .top{display:flex;align-items:center;gap:10px}
 #bar h1{font:700 20px/1.1 "Barlow Condensed",sans-serif;margin:0;flex:1}
 #bar .rep{background:var(--acc);color:#fff;border-radius:8px;padding:0 8px;font-size:17px;vertical-align:2px}#bar .one{border:1px solid var(--line);color:var(--mute);border-radius:8px;padding:0 7px;font:600 13px Barlow,sans-serif;vertical-align:3px}
@@ -124,14 +126,14 @@ html.xray body{background:radial-gradient(ellipse at 50% 45%,#0f1a28 0%,#060a10 
   <button class="grip" id="partsGrip" aria-label="Stäng delar"><i></i><span id="gripTxt">Svep upp för att stänga</span></button>
 </section>
 
-<button class="tab" id="tipsTab" aria-label="Tips och tänk på" aria-controls="tips"><span class="ic">i</span><small>Tips</small></button>
+<button class="tab" id="tipsTab" aria-label="Tips och tänk på" aria-controls="tips"><svg viewBox="0 0 24 24" fill="none" stroke="var(--acc)" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><circle cx="12" cy="7.3" r=".6" fill="var(--acc)"/></svg><small>Tips</small></button>
 <aside class="side" id="tips" aria-label="Tips">
   <button class="x" data-close="tips" aria-label="Stäng">×</button>
   <h2 id="tipsTitle">Tips</h2>
   <div id="tipsBody"></div>
 </aside>
 
-<button class="tab" id="fbTab" aria-label="Lämna feedback" aria-controls="fb"><span class="badge" id="fbCnt">0</span><small>Feedback</small></button>
+<button class="tab" id="fbTab" aria-label="Lämna feedback" aria-controls="fb"><svg viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"><path d="M4 5.5h16v10H9l-4.5 3.5v-3.5H4z"/><path d="M8 9.5h8M8 12.5h5" stroke-linecap="round"/></svg><span class="badge" id="fbCnt" data-n="0"></span><small>Feedback</small></button>
 <aside class="side" id="fb" aria-label="Feedback">
   <button class="x" data-close="fb" aria-label="Stäng">×</button>
   <h2 id="fbTitle">Feedback</h2>
@@ -148,6 +150,7 @@ html.xray body{background:radial-gradient(ellipse at 50% 45%,#0f1a28 0%,#060a10 
 <button class="nav" id="prev" aria-label="Föregående steg">◀</button>
 <button class="nav" id="next" aria-label="Nästa steg">▶</button>
 <div id="bar">
+  <div class="sec" id="sec"></div>
   <div class="top"><h1 id="title"></h1><button id="play" aria-label="Spela upp steget">▶</button></div>
   <p id="txt"></p>
   <div class="prog"><span id="stepNo"></span><div class="segs" id="segs"></div></div>
@@ -187,34 +190,34 @@ const STEPS=[
  {t:"Innan du börjar",x:"Så här ser rälsen ut när den är klar. Kontrollera att du har verktygen.",cam:[[1.6,2.4,4.0],[1.97,0.1,0]],
   parts:[["tool","Hylsnyckel 13 mm","För M8",1,"Förslag"],["tool","Hylsnyckel 10 mm","För M6",1,"Förslag"],["tool","Momentnyckel","M8 fläns: 25,5 Nm",1,"Förslag"],["level","Vattenpass","",1,"Eget"],["wood","Fyrskärning 100×100","Längd ca 1,2 m",4,"Eget virke"]],
   tips:[["warn","Tunga lyft","Var alltid två personer. Bär skyddshandskar, risk för klämskador."],["","Extrautrustning","Har du tillbehör? Läs deras monteringsanvisningar först, de kan ändra ordningen."],["","Förbered platsen","Rälsen ska stå plant på fyrskärningar under hyllorna. Ordna platsen innan du börjar."],["","Verktygen","Manualen anger inga verktyg. Listan här är ett förslag utifrån skruvdimensionerna."]]},
- {t:"Lägg ut rälsrören",x:"Två sidor. Varje sida: 1330 + 1330 + 1270 mm. Lägg dem på plats, skarva i nästa steg.",cam:[[1.0,1.8,3.0],[1.97,0.1,0]],
+ {t:"Lägg ut rälsrören",man:"1",x:"Två sidor. Varje sida: 1330 + 1330 + 1270 mm. Lägg dem på plats, skarva i nästa steg.",cam:[[1.0,1.8,3.0],[1.97,0.1,0]],
   parts:[["tube","Rälsrör 1330 mm","",4,"Saknas i manualen"],["tube","Rälsrör 1270 mm","",2,"Saknas i manualen"]],
   tips:[["warn","Två personer","Rören är långa och otympliga. Bär dem tillsammans."],["","Ordningen på rören","1330 – 1330 – 1270 mm är tolkat från ritningen på sid 16 i manualen. Kontrollera."]]},
- {t:"Skarva rören",one:"1 av 4",x:"Styrstift i rörändan, skjut ihop rören och skruva fast skarvbeslaget.",cam:[[1.05,0.38,1.0],[1.33,0.12,0.45]],
+ {t:"Skarva rören",man:"1",one:"1 av 4",x:"Styrstift i rörändan, skjut ihop rören och skruva fast skarvbeslaget.",cam:[[1.05,0.38,1.0],[1.33,0.12,0.45]],
   sub:"Antal totalt för alla skarvar",
   parts:[["plate","Skarvbeslag","Antal anges inte",null,"Saknas i manualen"],["bolt","Flänsskruv M8×50","",18,KIT],["nut","Mutter M8","",18,KIT],["washer","Bricka M8","",18,KIT],["pin","Styrstift 4×30","",6,KIT]],
   tips:[["","Släta skarvar","Justera rören så att mötena blir så skarvfria som möjligt innan du drar åt."],["","Dra på muttersidan","Skruvförband ska dras åt på muttersidan när det går."],["","Moment","M8 flänsskruv med mutter: 25,5 Nm."]]},
- {t:"Gör likadant på övriga skarvar",rep:"×3",of:S.joint,x:"Samma moment som förra steget, på de tre andra skarvarna.",cam:OV,
+ {t:"Gör likadant på övriga skarvar",man:"1",rep:"×3",of:S.joint,x:"Samma moment som förra steget, på de tre andra skarvarna.",cam:OV,
   tips:[["","Kontrollera skarvarna","Känn med handen över varje skarv. Den ska vara slät innan du går vidare."]]},
- {t:"Gavelplatta och fot",one:"1 av 4",x:"Skruva fast gavelplattan i rälsänden. Skruva i ställfoten underifrån.",cam:[[-0.5,0.35,0.95],[0,0.08,0.45]],
+ {t:"Gavelplatta och fot",man:"2",one:"1 av 4",x:"Skruva fast gavelplattan i rälsänden. Skruva i ställfoten underifrån.",cam:[[-0.5,0.35,0.95],[0,0.08,0.45]],
   sub:"Antal totalt för alla fyra ändar",
   parts:[["plate","Gavelplatta","",4,"Saknas i manualen"],["foot","Ställfot","Syns i bild, saknas i listan",4,"Saknas i manualen"],["bolt","Flänsskruv M8×35","",12,KIT],["nut","Mutter M8","",12,KIT],["nut","Mutter M6","",4,KIT]],
   tips:[["","Grovjustera foten","Skruva foten så att rälsen står ungefär plant. Finjusteringen kommer i sista steget."],["","Måttet 22 mm","Manualen visar ett mått på 22 mm vid rälsänden utan att säga vad det gäller. Kontrollera mot originalet."]]},
- {t:"Gör likadant i övriga ändar",rep:"×3",of:S.end,x:"Gavelplatta och fot i de tre andra rälsändarna.",cam:OV,
+ {t:"Gör likadant i övriga ändar",man:"2",rep:"×3",of:S.end,x:"Gavelplatta och fot i de tre andra rälsändarna.",cam:OV,
   tips:[["","Båda sidor","Glöm inte ändarna på andra sidan rälsen."]]},
- {t:"Bygg den första hyllan",one:"1 av 3",x:"En profil och två stödbeslag. Fyrkantsmuttrar i spåret, skruva fast beslagen.",cam:[[0.15,1.25,1.45],[0.7,0.72,0]],
+ {t:"Bygg den första hyllan",man:"3",one:"1 av 3",x:"En profil och två stödbeslag. Fyrkantsmuttrar i spåret, skruva fast beslagen.",cam:[[0.15,1.25,1.45],[0.7,0.72,0]],
   sub:"Antal totalt för alla tre hyllorna",
   parts:[["shelf","Hyllprofil","",3,"Saknas i manualen"],["bracket","Stödbeslag","",6,"Saknas i manualen"],["bolt","Flänsskruv M8×40","",9,"Påse"],["bolt","Flänsskruv M8×60","",3,"Påse"],["sqnut","Fyrkantsmutter M8","",12,"Påse"],["sleeve","Distanshylsa 12×8×21","",2,"Påse"]],
   tips:[["","Fyrkantsmuttrarna","Skjut in muttrarna i profilens spår innan du sätter skruven."],["","Distanshylsan","Hylsan träs på M8×60 där förstoringen i manualen visar den."],["","Kolla antalet","Manualen anger 3 st M8×60 men bara 2 distanshylsor. Stämmer det?"]]},
- {t:"Bygg två hyllor till",rep:"×2",of:S.shelf,x:"Bygg de två andra hyllorna på samma sätt.",cam:[[1.97,2.0,2.9],[1.97,0.6,0]],
+ {t:"Bygg två hyllor till",man:"3",rep:"×2",of:S.shelf,x:"Bygg de två andra hyllorna på samma sätt.",cam:[[1.97,2.0,2.9],[1.97,0.6,0]],
   tips:[["","Lika hyllor","Alla tre hyllorna byggs likadant."]]},
- {t:"Skruva fast första hyllan",one:"1 av 3",x:"Lägg hyllan på rälsen. Fyrkantsmuttrar i rälsens spår, skruva fast.",cam:[[0.2,0.75,1.25],[0.7,0.18,0.25]],
+ {t:"Skruva fast första hyllan",man:"4",one:"1 av 3",x:"Lägg hyllan på rälsen. Fyrkantsmuttrar i rälsens spår, skruva fast.",cam:[[0.2,0.75,1.25],[0.7,0.18,0.25]],
   sub:"Antal totalt för alla tre hyllorna",
   parts:[["bolt","Flänsskruv M8×16","",12,"Påse"],["sqnut","Fyrkantsmutter M8","",12,"Påse"]],
   tips:[["","Avståndet","1270 mm mellan hyllorna (centrum till centrum) är tolkat från ett mått i manualen. Kontrollera."]]},
- {t:"Skruva fast de andra två",rep:"×2",of:S.fix,x:"Samma sak med de två andra hyllorna, 1270 mm isär.",cam:[[1.97,2.0,3.0],[1.97,0.12,0]],
-  tips:[["","Rakt och parallellt","Kontrollera att rälsrören fortfarande är parallella när alla hyllor sitter."]]},
- {t:"Justera i våg",x:"Ställ på fyrskärningarna och justera tills rälsen är i våg på längden och tvärs.",cam:[[1.3,1.0,1.8],[1.97,0.15,0]],
+ {t:"Skruva fast de andra två",man:"4",rep:"×2",of:S.fix,x:"Samma sak med de två andra hyllorna, 1270 mm isär.",cam:[[1.97,2.0,3.0],[1.97,0.12,0]],
+  tips:[["","Rakt och parallellt","Kontrollera att rälsrören fortfarande är parallella när alla hyllor sitter."],["warn","Ej med i guiden än","Manualens steg 5–8 (bl.a. M8×30, M8×25) finns inte med i den här demon. Följ manualen för dem."]]},
+ {t:"Justera i våg",man:"s. 19",x:"Ställ på fyrskärningarna och justera tills rälsen är i våg på längden och tvärs.",cam:[[1.3,1.0,1.8],[1.97,0.15,0]],
   parts:[["wood","Fyrskärning 100×100","",4,"Eget virke"],["screw","Skruv 4,8×40","",24,"Påse"],["level","Vattenpass","",1,"Eget"]],
   tips:[["warn","Kritiskt moment","Det här avgör sågverkets precision. Lägg extra tid här."],["","Avlasta rälsen","Lasten från stockarna får inte gå genom rälsrören. Stöd under hyllorna."],["","Gör så här","Lägg vattenpasset på en hylla, justera, och upprepa på alla hyllor."],["","Flytta sågen senare","Ligger fyrskärningarna kvar kan du flytta sågen och ställa tillbaka den utan ny justering."]]}
 ];
@@ -406,6 +409,7 @@ function ui(){
   $('title').innerHTML=esc(s.t)+(s.rep?` <span class="rep">${s.rep}</span>`:'')+(s.one?` <span class="one">${s.one}</span>`:'');
   $('txt').textContent=s.x;
   $('stepNo').textContent=cur?`Steg ${cur} / ${N-1}`:`Start · ${N-1} steg`;
+  $('sec').textContent='Montering av rälsen'+(s.man?` · manualens ${/^s/.test(s.man)?s.man:"steg "+s.man}`:'');
   $('segs').innerHTML=STEPS.slice(1).map((_,i)=>`<i class="${i+1<cur?'d':i+1===cur?'c':''}"></i>`).join('');
   $('prev').disabled=cur===0;$('next').disabled=cur===N-1;
   $('play').textContent=playing?'❚❚':'▶';$('play').disabled=cur===0;
@@ -468,7 +472,7 @@ function renderFb(){
   $('fbTitle').textContent=cur?`Feedback · steg ${cur}`:'Feedback · start';
   renderFbPart();
   const all=$('fbAll').checked,list=notes.filter(n=>all||n.step===cur);
-  $('fbCnt').textContent=notes.filter(n=>n.step===cur&&n.status!=='fixad').length;
+  {const n=notes.filter(n=>n.step===cur&&n.status!=='fixad').length;$('fbCnt').textContent=n||'';$('fbCnt').dataset.n=n}
   $('fbList').innerHTML=db?(list.length?list.map(n=>`<div class="note"><div class="meta">${esc(names[n.author]||'Någon')} · ${new Date(n.createdAt).toLocaleString('sv-SE',{dateStyle:'short',timeStyle:'short'})} · steg ${n.step}${n.part?' · '+esc(n.part):''}<span class="st ${n.status==='fixad'?'fixad':''}">${n.status==='fixad'?'Fixad':'Ny'}</span></div>${esc(n.text)}${n.reply?`<div class="tag">Svar: ${esc(n.reply)}</div>`:''}</div>`).join(''):'<p class="tag">Ingen feedback här än.</p>'):'';
 }
 $('fbAll').onchange=renderFb;
