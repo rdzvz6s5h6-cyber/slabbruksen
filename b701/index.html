@@ -485,7 +485,26 @@ function apply(){
     else{c.material=mode==='ghost'?GHOST:c.userData.base;ed.visible=mode==='glow';ed.material=EDGE}
   });
 }
-function camGo(){const c=STEPS[cur].cam;camFrom={p:cam.position.clone(),t:ctl.target.clone(),P:V(...c[0]),T:V(...c[1])};camT=0}
+// kameran räknas fram per steg: alltid snett ovanifrån (45° runt, 40° upp) och så att allt som är nytt i steget får plats
+const VIEW=new THREE.Vector3(-Math.cos(0.7)*Math.sin(Math.PI/4),Math.sin(0.7),Math.cos(0.7)*Math.cos(Math.PI/4)).normalize();
+function frameStep(){
+  const keepT=t;t=1;apply();
+  const box=new THREE.Box3(),v=new THREE.Vector3(),of=STEPS[cur].of;
+  scene.updateMatrixWorld(true);
+  meshes.forEach(c=>{
+    if(!c.visible)return;let p=c;while(p){if(!p.visible)return;p=p.parent}
+    const ch=c.userData.chain;
+    if(cur===0||ch.some(e=>e.isNew)||(of&&ch.some(e=>e.ref)))box.expandByObject(c);
+  });
+  t=keepT;apply();
+  if(box.isEmpty())return null;
+  const sph=box.getBoundingSphere(new THREE.Sphere()),r=Math.max(sph.radius,0.35);
+  const vf=THREE.MathUtils.degToRad(cam.fov)/2,hf=Math.atan(Math.tan(vf)*cam.aspect),f=Math.min(vf,hf);
+  const d=r/Math.sin(f)*1.32;
+  const T0=sph.center.clone();T0.y-=r*0.16; // lyfter objektet ovanför stegrutan
+  return [T0.clone().addScaledVector(VIEW,d),T0];
+}
+function camGo(){const fr=frameStep();if(!fr)return;camFrom={p:cam.position.clone(),t:ctl.target.clone(),P:fr[0],T:fr[1]};camT=0}
 
 // ---------- UI ----------
 const $=id=>document.getElementById(id);
@@ -660,7 +679,7 @@ $('rotOk').onclick=()=>{rot.classList.remove('show');try{sessionStorage.setItem(
 function size(){const w=host.clientWidth,h=host.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 new ResizeObserver(size).observe(host);size();
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-cam.position.set(...STEPS[0].cam[0]);ctl.target.set(...STEPS[0].cam[1]);
+{size();const fr=frameStep();if(fr){cam.position.copy(fr[0]);ctl.target.copy(fr[1])}}
 let last=performance.now();
 function loop(now){
   const dt=Math.min(0.05,(now-last)/1000);last=now;
