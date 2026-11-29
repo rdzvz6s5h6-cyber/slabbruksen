@@ -184,10 +184,12 @@ html.xray body{background:radial-gradient(ellipse at 50% 45%,#0f1a28 0%,#060a10 
 {
 // ---------- innehåll ----------
 const KIT='00-00134-DIV';
-const S={tubes:1,joint:2,jointR:3,end:4,endR:5,shelf:6,shelfR:7,fix:8,fixR:9,level:10};
+const S={tubes:1,joint:2,jointR:3,end:4,endR:5,shelf:6,shelfR:7,fix:8,fixR:9,stod:10,stodM:11,stod90:12,level:13,pyl:14,pylR:15,head:16,plates:17,join:18,dist:19,onRail:20,wheels:21,lock:22};
+const SEC=[[1,'Montering av rälsen'],[14,'Montering av såghuvudet']];
 const OV=[[1.2,1.05,2.7],[1.97,0.1,0]];
+const SVK=[[2.6,1.4,3.6],[1.33,0.6,1.75]];
 const STEPS=[
- {t:"Innan du börjar",x:"Så här ser rälsen ut när den är klar. Kontrollera att du har verktygen.",cam:[[1.6,2.4,4.0],[1.97,0.1,0]],
+ {t:"Innan du börjar",x:"Så här ser rälsen och sågvagnen ut när de är klara. Kontrollera att du har verktygen.",cam:[[1.6,2.4,4.0],[1.97,0.1,0]],
   parts:[["tool","Hylsnyckel 13 mm","För M8",1,"Förslag"],["tool","Hylsnyckel 10 mm","För M6",1,"Förslag"],["tool","Momentnyckel","M8 fläns: 25,5 Nm",1,"Förslag"],["level","Vattenpass","",1,"Eget"],["wood","Fyrskärning 100×100","Längd ca 1,2 m",4,"Eget virke"]],
   tips:[["warn","Tunga lyft","Var alltid två personer. Bär skyddshandskar, risk för klämskador."],["","Extrautrustning","Har du tillbehör? Läs deras monteringsanvisningar först, de kan ändra ordningen."],["","Förbered platsen","Rälsen ska stå plant på fyrskärningar under hyllorna. Ordna platsen innan du börjar."],["","Verktygen","Manualen anger inga verktyg. Listan här är ett förslag utifrån skruvdimensionerna."]]},
  {t:"Lägg ut rälsrören",man:"1",x:"Två sidor. Varje sida: 1330 + 1330 + 1270 mm. Lägg dem på plats, skarva i nästa steg.",cam:[[1.0,1.8,3.0],[1.97,0.1,0]],
@@ -196,8 +198,8 @@ const STEPS=[
  {t:"Skarva rören",man:"1",one:"1 av 4",x:"Styrstift i rörändan, skjut ihop rören och skruva fast skarvbeslaget.",cam:[[1.05,0.38,1.0],[1.33,0.12,0.45]],
   sub:"Antal totalt för alla skarvar",
   parts:[["plate","Skarvbeslag","Antal anges inte",null,"Saknas i manualen"],["bolt","Flänsskruv M8×50","",18,KIT],["nut","Mutter M8","",18,KIT],["washer","Bricka M8","",18,KIT],["pin","Styrstift 4×30","",6,KIT]],
-  tips:[["","Släta skarvar","Justera rören så att mötena blir så skarvfria som möjligt innan du drar åt."],["","Dra på muttersidan","Skruvförband ska dras åt på muttersidan när det går."],["","Moment","M8 flänsskruv med mutter: 25,5 Nm."]]},
- {t:"Gör likadant på övriga skarvar",man:"1",rep:"×3",of:S.joint,x:"Samma moment som förra steget, på de tre andra skarvarna.",cam:OV,
+  tips:[["","Släta skarvar","Justera rören så att mötena blir så skarvfria som möjligt innan du drar åt."],["","Dra på muttersidan","Skruvförband ska dras åt på muttersidan när det går."],["","Åtdragningsmoment","M8 flänsskruv med mutter: 25,5 Nm."]]},
+ {t:"Gör likadant på övriga skarvar",man:"1",rep:"×3",of:S.joint,x:"Samma handlingar som i förra steget, på de tre andra skarvarna.",cam:OV,
   tips:[["","Kontrollera skarvarna","Känn med handen över varje skarv. Den ska vara slät innan du går vidare."]]},
  {t:"Gavelplatta och fot",man:"2",one:"1 av 4",x:"Skruva fast gavelplattan i rälsänden. Skruva i ställfoten underifrån.",cam:[[-0.5,0.35,0.95],[0,0.08,0.45]],
   sub:"Antal totalt för alla fyra ändar",
@@ -216,10 +218,47 @@ const STEPS=[
   parts:[["bolt","Flänsskruv M8×16","",12,"Påse"],["sqnut","Fyrkantsmutter M8","",12,"Påse"]],
   tips:[["","Avståndet","1270 mm mellan hyllorna (centrum till centrum) är tolkat från ett mått i manualen. Kontrollera."]]},
  {t:"Skruva fast de andra två",man:"4",rep:"×2",of:S.fix,x:"Samma sak med de två andra hyllorna, 1270 mm isär.",cam:[[1.97,2.0,3.0],[1.97,0.12,0]],
-  tips:[["","Rakt och parallellt","Kontrollera att rälsrören fortfarande är parallella när alla hyllor sitter."],["warn","Ej med i guiden än","Manualens steg 5–8 (bl.a. M8×30, M8×25) finns inte med i den här demon. Följ manualen för dem."]]},
+  tips:[["","Rakt och parallellt","Kontrollera att rälsrören fortfarande är parallella när alla hyllor sitter."]]},
+ {t:"Bygg stockstöden",man:"5",x:"Skruva ihop varje stockstöd: två rullskivor med distanshylsa emellan, M8×30 och mutter.",cam:[[1.97,1.25,1.9],[1.97,0.62,-0.32]],
+  parts:[["bracket","Stockstöd","",2,"Saknas i manualen"],["washer","Rullskiva","Två per stöd, namn tolkat",4,"Saknas i manualen"],["bolt","Flänsskruv M8×30","",2,"Påse"],["nut","Mutter M8","",2,"Påse"],["sleeve","Distanshylsa 12×8×21","",2,"Påse"]],
+  tips:[["","Skivorna ska snurra","Dra inte åt så hårt att skivorna låser sig. Distanshylsan ger dem plats."],["","Namnen","Manualen namnger inte delarna. ”Stockstöd” och ”rullskiva” är tolkningar."]]},
+ {t:"Montera stöd och klämma",man:"6/7",x:"Fäst de två stockstöden och stockklämman på hyllorna med klämplattor, M8×25 och fyrkantsmuttrar.",cam:[[1.97,1.4,1.9],[1.97,0.2,-0.05]],
+  parts:[["plate","Klämplatta","Två per fäste",6,"Saknas i manualen"],["bracket","Stockklämma","Tolkat från förstoringen",1,"Saknas i manualen"],["bolt","Flänsskruv M8×25","",6,"Påse"],["sqnut","Fyrkantsmutter M8","",6,"Påse"],["washer","Bricka M8","",6,"Påse"]],
+  tips:[["","Liggande först","Montera stöden liggande. De fälls upp i nästa steg."],["","Placeringen","Vilka hyllor som får stöd och klämma är tolkat från översiktsbilden. Kontrollera mot manualen sid 18."]]},
+ {t:"Fäll upp stöden 90°",man:"8",x:"Fäll upp stockstöden så att de står i 90° mot hyllan. Skjut dem i spåret till rätt läge och dra åt.",cam:[[1.97,0.9,2.1],[1.97,0.35,0]],
+  parts:[["tool","Vinkelhake","För att kontrollera 90°",1,"Förslag"]],
+  tips:[["","Kontrollera vinkeln","Ett stöd som lutar trycker stocken snett och ger sneda bräder."]]},
  {t:"Justera i våg",man:"s. 19",x:"Ställ på fyrskärningarna och justera tills rälsen är i våg på längden och tvärs.",cam:[[1.3,1.0,1.8],[1.97,0.15,0]],
   parts:[["wood","Fyrskärning 100×100","",4,"Eget virke"],["screw","Skruv 4,8×40","",24,"Påse"],["level","Vattenpass","",1,"Eget"]],
   tips:[["warn","Kritiskt moment","Det här avgör sågverkets precision. Lägg extra tid här."],["","Avlasta rälsen","Lasten från stockarna får inte gå genom rälsrören. Stöd under hyllorna."],["","Gör så här","Lägg vattenpasset på en hylla, justera, och upprepa på alla hyllor."],["","Flytta sågen senare","Ligger fyrskärningarna kvar kan du flytta sågen och ställa tillbaka den utan ny justering."]]}
+,
+ {t:"Pylonrör på vagnbalk",man:"9",one:"1 av 2",x:"Ställ pylonröret 152 mm från vagnbalkens ände, i 90°. Klämplattor och fyrkantsmuttrar, M8×12.",cam:[[2.9,1.3,3.9],[1.25,0.3,2.2]],
+  sub:"Antal totalt för båda pylonerna",
+  parts:[["tube","Pylonrör 1095 mm","",2,"Saknas i manualen"],["shelf","Vagnbalk","",2,"Saknas i manualen"],["plate","Klämplatta","Två per pylon",4,"Saknas i manualen"],["bolt","Flänsskruv M8×12","",16,"Påse"],["sqnut","Fyrkantsmutter M8","",16,"Påse"],["plate","Dekal med höjdskala","",1,"Saknas i manualen"]],
+  tips:[["","Dekalen","Skalans överkant ska tangera pylonrörets kant, högsta siffran uppåt, på rörets bakre kortsida."],["","Kontrollera vinkeln","Pylonen ska stå i 90° mot vagnbalken."]]},
+ {t:"Gör likadant med den andra",man:"9",rep:"×1",of:S.pyl,x:"Bygg den andra pylonen på sin vagnbalk på samma sätt.",cam:SVK,
+  tips:[["","Spegelvänd?","Kontrollera att dekalen hamnar på bakre kortsidan även på den här pylonen."]]},
+ {t:"Bygg motorhyllan",man:"10",x:"Skjut in axlarna i motorhyllans rör med shims. M10×80 håller rörets läge, M10×35 fäster resten.",cam:[[2.3,2.3,3.0],[1.33,1.65,1.75]],
+  parts:[["plate","Motorhylla","",1,"Saknas i manualen"],["pin","Axel","Tolkat",2,"Saknas i manualen"],["washer","Shims 1 mm","Efter behov",null,"01-01152-DIV"],["bolt","Skruv M10×80","",1,"01-01152-DIV"],["nut","Nylonmutter M10","",1,"01-01152-DIV"],["bolt","Skruv M10×35","",6,"01-01152-DIV"],["nut","Mutter M10","",6,"01-01152-DIV"]],
+  tips:[["warn","Dra inte för hårt","M10×80: dra bara åt tills nylonet nyper på skruven. Förbandet ska inte klämma röret."],["","Shimsen","Börja med 1 mm shims på närmaste sidan, sedan baksidan. Övriga sidor bara om det fortfarande glappar. Axlarna måste kunna röra sig fritt."],["","Ordningen","På sidan där M10×80 sitter monteras shimsen före skruven."],["","Fett","Fetta in alla rörliga delar i motorhyllan."]]},
+ {t:"Skruva på plåtarna",man:"11",x:"Två plåtar på motorhyllan, M6×12 och muttrar.",cam:[[2.2,2.5,2.9],[1.4,1.72,1.75]],
+  parts:[["plate","Plåt till motorhylla","",2,"Saknas i manualen"],["bolt","Flänsskruv M6×12","",10,"Påse"],["nut","Mutter M6","",10,"Påse"]],
+  tips:[["","Rätt plåt på rätt sida","Plåtarna är olika. Jämför urtagen med bilden innan du skruvar."]]},
+ {t:"Sätt ihop med pylonerna",man:"12",x:"Sänk motorhyllan med lyftrören ner i pylonrören.",cam:SVK,
+  parts:[["tube","Lyftrör","Tolkat",2,"Saknas i manualen"]],
+  tips:[["warn","Två personer","Motorhyllan är tung och otymplig."],["","Tolkning","Hur delarna i steg 12 hänger ihop är tolkat från ritningen. Kontrollera mot manualen sid 23."]]},
+ {t:"Lås med distanser",man:"13",x:"Distanser i pylonrörens topp, M8×20. De fixerar såghuvudet under monteringen och blir sedan stopp för övre läget.",cam:[[2.2,1.5,3.0],[1.27,0.95,1.75]],
+  parts:[["bolt","Skruv M8×20","",2,"Påse"],["sqnut","Fyrkantsmutter M8","",2,"Påse"],["sleeve","Distans 18×10×8,2","",2,"Påse"]],
+  tips:[["","Dubbel funktion","Låt distanserna sitta kvar. När allt är klart blir de stopp för såghuvudets övre läge."]]},
+ {t:"Lyft sågvagnen på rälsen",man:"14",x:"Lyft sågvagnen och ställ den på rälsen. Understyrningshjulen ska vara borttagna.",cam:[[2.9,1.6,3.3],[1.33,0.5,0.8]],
+  parts:[],
+  tips:[["warn","Tunga lyft","Var alltid två personer. Risk för klämskador."],["","Understyrningshjulen","Ta bort understyrningshjulen innan du lyfter på vagnen. De sätts tillbaka i nästa steg."]]},
+ {t:"Understyrningshjul och skrapor",man:"15",x:"Montera understyrningshjulen och filtskraporna i vagnbalkarnas ändar.",cam:[[2.0,0.42,1.45],[1.33,0.12,0.45]],
+  parts:[["foot","Understyrningshjul","",4,"Saknas i manualen"],["plate","Filtskrapa","",4,"Saknas i manualen"],["tool","Fotogen (lampolja)","För filtskraporna",1,"Eget"]],
+  tips:[["","Hjulen ska bara ligga an","Montera hjulen så att de precis ligger emot rälsen. Sneda hjul ger för mycket spänn i boogien."],["","Filtskraporna","Fukta dem med fotogen före användning, så skrapar de bättre."]]},
+ {t:"Låsbeslag",man:"16",x:"Montera låsbeslaget på vagnbalken med M8×12 och distanser. Spelet mot rälsen ska vara 14 mm.",cam:[[1.9,0.45,1.25],[1.55,0.15,0.45]],
+  parts:[["bracket","Låsbeslag","Namn tolkat",1,"Saknas i manualen"],["bolt","Flänsskruv M8×12","",2,"Påse"],["sqnut","Fyrkantsmutter M8","",2,"Påse"],["sleeve","Distans 12×4×8","",2,"Påse"]],
+  tips:[["","14 mm","Måttet 14 mm står vid beslaget i manualen. Vad det mäts från är tolkat."],["","Nästa avsnitt","Manualen fortsätter med steg 17–33: övre ram, vev, hjul och sågblad. De finns inte med i demon än."]]}
 ];
 const N=STEPS.length;
 
@@ -284,7 +323,8 @@ const C={
  wood:{map:woodMap,metalness:0,roughness:.85,color:0xffffff},
  lev:{color:0xf2c200,metalness:.1,roughness:.5},
  vial:{color:0x7ed957,metalness:0,roughness:.2},
- orange:{color:0xee6a24,metalness:.1,roughness:.55}
+ orange:{color:0xee6a24,metalness:.1,roughness:.55},
+ decal:{color:0xf1ece4,metalness:0,roughness:.6}
 };
 const mk=k=>{const m=new THREE.MeshStandardMaterial(Object.assign({},C[k]));if(!C[k].map)m.color.convertSRGBToLinear();return m};
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -302,7 +342,7 @@ function bolt(len,axis,i){
   return info(g,i);
 }
 function add(o,parent,track,i){if(i)info(o,i);(parent||scene).add(o);objs.push({o,first:track[0].s,track});return o}
-const T=(s,a,b)=>({s,a,b:b||a});
+const T=(s,a,b,ra,rb)=>({s,a,b:b||a,ra,rb:rb==null?ra:rb});
 const I=(name,spec,art)=>({name,spec,art});
 
 // rälsrör
@@ -347,6 +387,65 @@ SX.forEach((x,i)=>{
 const lev=new THREE.Group();lev.add(box(0.06,0.04,0.6,'lev'));const vial=box(0.03,0.012,0.06,'vial');vial.position.y=0.024;lev.add(vial);
 add(lev,null,[T(S.level,V(1.97,0.9,0),V(1.97,SY+0.045,0))],I('Vattenpass','Bubblan i mitten = i våg.','Eget'));
 
+
+// ---- stockstöd och stockklämma (manualens steg 5–8) ----
+[SX[0],SX[2]].forEach(x=>{
+  const g=new THREE.Group();
+  const arm=box(0.05,0.32,0.014,'black');arm.position.y=0.16;g.add(arm);
+  const cap=cyl(0.03,0.03,'orange',16);cap.position.y=0.33;g.add(cap);
+  for(const dz of [-0.016,0.016]){const d=cyl(0.045,0.01,'zinc',24);d.rotation.x=Math.PI/2;d.position.set(0,0.26,dz);g.add(d)}
+  const ax=cyl(0.006,0.05,'zinc');ax.rotation.x=Math.PI/2;ax.position.y=0.26;g.add(ax);
+  const air=V(x,0.85,-0.32),on=V(x,SY+0.03,-0.32);
+  add(g,null,[T(S.stod,V(x,1.3,-0.32),air,-Math.PI/2),T(S.stodM,air,on,-Math.PI/2),T(S.stod90,on,on,-Math.PI/2,0)],I('Stockstöd','Stocken ligger an mot stödet. Rullskivorna gör att stocken kan vridas.','Saknas i manualen'));
+  for(const dx of [-0.03,0.03])add(box(0.025,0.006,0.07,'zinc'),null,[T(S.stodM,V(x+dx,SY-0.3,-0.32),V(x+dx,SY-0.03,-0.32))],I('Klämplatta','Klämmer fast stödet underifrån mot hyllan.','Saknas i manualen'));
+});
+{const g=new THREE.Group();const b=box(0.07,0.05,0.09,'black');b.position.y=0.025;g.add(b);const lv=box(0.015,0.14,0.02,'orange');lv.position.set(0,0.09,-0.03);lv.rotation.x=-0.5;g.add(lv);
+ const x=SX[1];add(g,null,[T(S.stodM,V(x,0.9,0.3),V(x,SY+0.025,0.3))],I('Stockklämma','Låser stocken mot stöden. Tolkat från förstoringen i manualen.','Saknas i manualen'));
+ for(const dx of [-0.03,0.03])add(box(0.025,0.006,0.07,'zinc'),null,[T(S.stodM,V(x+dx,SY-0.3,0.3),V(x+dx,SY-0.03,0.3))],I('Klämplatta','Klämmer fast klämman underifrån mot hyllan.','Saknas i manualen'));}
+
+// ---- sågvagnen (manualens steg 9–16) ----
+const CX=1.33,SIDE=V(CX,-0.165,1.75),RAIL=V(CX,0,0);
+const cart=new THREE.Group();
+add(cart,null,[T(S.pyl,SIDE),T(S.onRail,SIDE,RAIL)]);
+const PX=-0.113;
+[[GZ,S.pyl],[-GZ,S.pylR]].forEach(([z,st])=>{
+  add(box(0.6,0.09,0.07,'aluP'),cart,[T(st,V(0,0.7,z),V(0,0.205,z))],I('Vagnbalk','Bär pylonen och rullar på rälsen.','Saknas i manualen'));
+  add(box(0.07,1.095,0.07,'aluP'),cart,[T(st,V(PX,1.5,z),V(PX,0.7975,z))],I('Pylonrör 1095 mm','Såghuvudet glider upp och ner i pylonerna.','Saknas i manualen'));
+  for(const s2 of [-1,1]){
+    add(box(0.11,0.045,0.008,'black'),cart,[T(st,V(PX,0.275,z+s2*0.25),V(PX,0.275,z+s2*0.04))],I('Klämplatta','Klämmer pylonen mot vagnbalken.','Saknas i manualen'));
+    for(const dx of [-0.035,0.035])add(bolt(0.012,s2>0?'-z':'z',I('Flänsskruv M8×12','Med fyrkantsmutter.','Påse')),cart,[T(st,V(PX+dx,0.275,z+s2*0.4),V(PX+dx,0.275,z+s2*0.045))]);
+  }
+  add(box(0.003,0.14,0.045,'decal'),cart,[T(st,V(PX-0.3,1.12,z),V(PX-0.037,1.12,z))],I('Dekal med höjdskala','På pylonrörets bakre kortsida, högsta siffran uppåt.','Saknas i manualen'));
+});
+// motorhyllan byggs ovanför och sänks sedan ner i pylonerna
+const head=new THREE.Group(),HAIR=V(0,1.95,0),HIN=V(0,0.95,0);
+add(head,cart,[T(S.head,V(0,2.5,0),HAIR),T(S.join,HAIR,HIN)]);
+add(box(0.08,0.08,0.86,'aluP'),head,[T(S.head,V(0,0,0))],I('Motorhyllans rör','Axlarna löper i röret med shims.','Saknas i manualen'));
+add(box(0.42,0.012,0.66,'aluP'),head,[T(S.head,V(0.12,-0.3,0),V(0.12,-0.046,0))],I('Motorhylla','Motorn står här.','Saknas i manualen'));
+for(const z of [-GZ,GZ])add(box(0.05,0.6,0.05,'aluP'),head,[T(S.head,V(PX,-0.6,z),V(PX,-0.26,z))],I('Lyftrör','Glider i pylonröret. Tolkat.','Saknas i manualen'));
+for(const sz of [-1,1])add(cyl(0.016,0.5,'zinc'),head,[T(S.head,V(0,0,sz*0.9),V(0,0,sz*0.2))],I('Axel','Löper i motorhyllans rör. Tolkat.','Saknas i manualen')).rotation.x=Math.PI/2;
+add(bolt(0.08,'z',I('Skruv M10×80','Dra bara tills nylonet nyper. Får inte klämma röret.','01-01152-DIV')),head,[T(S.head,V(-0.06,0,-0.5),V(-0.06,0,-0.3))]);
+for(const dx of [0.0,0.2])add(bolt(0.035,'-y',I('Skruv M10×35','Med mutter M10.','01-01152-DIV')),head,[T(S.head,V(0.12+dx-0.1,0.3,0.25),V(0.12+dx-0.1,-0.03,0.25))]);
+for(const sz of [-1,1]){
+  const pl=mesh(new THREE.CylinderGeometry(0.17,0.17,0.008,28,1,false,0,Math.PI),'aluP');pl.rotation.y=sz>0?Math.PI/2:-Math.PI/2;
+  add(pl,head,[T(S.plates,V(0.12,0.4,sz*0.06),V(0.12,-0.036,sz*0.06))],I('Plåt till motorhylla','Skruvas med M6×12.','Saknas i manualen'));
+}
+// distanser i pylontoppen
+for(const z of [-GZ,GZ]){
+  const d=cyl(0.02,0.03,'zinc');d.rotation.z=Math.PI/2;add(d,cart,[T(S.dist,V(PX+0.3,1.29,z),V(PX+0.05,1.29,z))],I('Distans 18×10×8,2','Fixerar såghuvudet. Blir sedan stopp för övre läget.','Påse'));
+  add(bolt(0.02,'-x',I('Skruv M8×20','Genom distansen in i pylonröret.','Påse')),cart,[T(S.dist,V(PX+0.4,1.29,z),V(PX+0.068,1.29,z))]);
+}
+// understyrningshjul och filtskrapor
+for(const z of [-GZ,GZ])for(const sx of [-1,1]){
+  const w=cyl(0.024,0.02,'rubber',20);w.rotation.x=Math.PI/2;
+  add(w,cart,[T(S.wheels,V(sx*0.25,-0.2,z-0.045),V(sx*0.25,0.06,z-0.045))],I('Understyrningshjul','Ska bara ligga an mot rälsen, inte spänna.','Saknas i manualen'));
+  add(box(0.01,0.07,0.08,'black'),cart,[T(S.wheels,V(sx*0.5,0.17,z),V(sx*0.305,0.17,z))],I('Filtskrapa','Håller rälsen ren. Fukta med fotogen.','Saknas i manualen'));
+}
+// låsbeslag
+{const g=new THREE.Group();const a=box(0.06,0.13,0.01,'black');a.position.y=-0.04;g.add(a);const h=box(0.06,0.01,0.05,'black');h.position.set(0,-0.1,-0.025);g.add(h);
+ add(g,cart,[T(S.lock,V(0.2,0.2,GZ+0.35),V(0.2,0.2,GZ+0.04))],I('Låsbeslag','Griper under rälsen. Namn tolkat.','Saknas i manualen'));
+ for(const dx of [-0.018,0.018])add(bolt(0.012,'-z',I('Flänsskruv M8×12','Med distans 12×4×8.','Påse')),cart,[T(S.lock,V(0.2+dx,0.21,GZ+0.5),V(0.2+dx,0.21,GZ+0.046))]);}
+
 // material per läge
 const GHOST=new THREE.MeshStandardMaterial({color:0xaab2ba,transparent:true,opacity:0.42,depthWrite:false});
 // nya delar: verklig yta + orange kontur, så att materialet syns
@@ -362,21 +461,28 @@ objs.forEach(e=>e.o.traverse(c=>{if(c.isMesh&&!c.userData.edge){const l=new THRE
 const newParts=s=>objs.filter(q=>q.track.some(k=>k.s===s));
 let cur=0,t=1,playing=false,camFrom=null,camT=1,pulse=0;
 const ease=x=>x<.5?2*x*x:1-(-2*x+2)**2/2;
+// varje mesh får sin kedja av poster: ägaren först, sedan överordnade grupper
+objs.forEach(e=>e.o.userData.entry=e);
+objs.forEach(e=>e.o.traverse(c=>{if(!c.isMesh||c.userData.chain)return;const ch=[];let p=c;while(p){if(p.userData.entry)ch.push(p.userData.entry);p=p.parent}c.userData.chain=ch}));
+const meshes=[];scene.traverse(c=>{if(c.isMesh&&c.userData.chain)meshes.push(c)});
 function apply(){
-  const eff=cur===0?99:cur,np=newParts(cur);
+  const eff=cur===0?99:cur,np=newParts(cur),of=STEPS[cur].of;
   objs.forEach(e=>{
     const o=e.o;let tr=null;for(const k of e.track)if(k.s<=eff)tr=k;
     if(!tr){o.visible=false;return}
     o.visible=true;
-    if(tr.s<eff)o.position.copy(tr.b);
-    else{const idx=np.indexOf(e),st=Math.min(idx/np.length,1)*0.6,lt=Math.max(0,Math.min(1,(t-st)/0.4));o.position.lerpVectors(tr.a,tr.b,ease(lt))}
-    if(o.parent!==scene)return;
-    const isNew=cur>0&&e.track.some(k=>k.s===cur);
-    const ref=STEPS[cur].of&&e.track.some(k=>k.s===STEPS[cur].of);
-    const mode=isNew?'glow':(ref?'base':(cur>0&&e.first<cur?'ghost':'base'));
-    o.traverse(c=>{if(!c.isMesh)return;const ed=c.userData.edge;
-      if(xray){c.material=mode==='glow'?XRN:mode==='ghost'?XRD:XR;ed.visible=true;ed.material=mode==='glow'?EDGE:mode==='ghost'?XEDGED:XEDGE}
-      else{c.material=mode==='ghost'?GHOST:c.userData.base;ed.visible=mode==='glow';ed.material=EDGE}});
+    let lt=1;
+    if(tr.s>=eff){const idx=np.indexOf(e),st=Math.min(idx/np.length,1)*0.6;lt=Math.max(0,Math.min(1,(t-st)/0.4))}
+    const k=ease(lt);o.position.lerpVectors(tr.a,tr.b,k);
+    if(tr.ra!=null)o.rotation.x=tr.ra+(tr.rb-tr.ra)*k;
+    e.isNew=cur>0&&e.track.some(q=>q.s===cur);e.ref=!!of&&e.track.some(q=>q.s===of);
+  });
+  meshes.forEach(c=>{
+    const ch=c.userData.chain,own=ch[0];
+    const mode=ch.some(e=>e.isNew)?'glow':(ch.some(e=>e.ref)?'base':(cur>0&&own.first<cur?'ghost':'base'));
+    const ed=c.userData.edge;
+    if(xray){c.material=mode==='glow'?XRN:mode==='ghost'?XRD:XR;ed.visible=true;ed.material=mode==='glow'?EDGE:mode==='ghost'?XEDGED:XEDGE}
+    else{c.material=mode==='ghost'?GHOST:c.userData.base;ed.visible=mode==='glow';ed.material=EDGE}
   });
 }
 function camGo(){const c=STEPS[cur].cam;camFrom={p:cam.position.clone(),t:ctl.target.clone(),P:V(...c[0]),T:V(...c[1])};camT=0}
@@ -389,10 +495,10 @@ const saveChecked=()=>{try{localStorage.setItem('b701-checked-v2',JSON.stringify
 const key=(s,i)=>s+':'+i;
 function renderParts(){
   const st=STEPS[cur];
-  if(!st.parts){
+  if(!st.parts||!st.parts.length){
     $('partsTitle').textContent=`Verktyg och material · steg ${cur}`;$('partsSub').textContent='';
-    $('grid').innerHTML=`<p style="grid-column:1/-1;margin:8px 0">Inga nya delar. Du använder samma delar som i steg ${st.of}.</p>`;
-    $('pullCnt').textContent='samma';$('pull').classList.add('all');$('parts').classList.add('done');$('gripTxt').textContent='Svep upp och fortsätt';return;
+    $('grid').innerHTML=`<p style="grid-column:1/-1;margin:8px 0">${st.of?`Inga nya delar. Du använder samma delar som i steg ${st.of}.`:'Inga delar i det här steget.'}</p>`;
+    $('pullCnt').textContent=st.of?'samma':'–';$('pull').classList.add('all');$('parts').classList.add('done');$('gripTxt').textContent='Svep upp och fortsätt';return;
   }
   $('partsSub').textContent=(st.sub?st.sub+'. ':'')+'Tryck på varje del när du har hittat den.';
   const P=st.parts;
@@ -409,7 +515,7 @@ function ui(){
   $('title').innerHTML=esc(s.t)+(s.rep?` <span class="rep">${s.rep}</span>`:'')+(s.one?` <span class="one">${s.one}</span>`:'');
   $('txt').textContent=s.x;
   $('stepNo').textContent=cur?`Steg ${cur} / ${N-1}`:`Start · ${N-1} steg`;
-  $('sec').textContent='Montering av rälsen'+(s.man?` · manualens ${/^s/.test(s.man)?s.man:"steg "+s.man}`:'');
+  $('sec').textContent=(cur?SEC.filter(q=>q[0]<=cur).pop()[1]:'Rälsen och sågvagnen')+(s.man?` · manualens ${/^s/.test(s.man)?s.man:"steg "+s.man}`:'');
   $('segs').innerHTML=STEPS.slice(1).map((_,i)=>`<i class="${i+1<cur?'d':i+1===cur?'c':''}"></i>`).join('');
   $('prev').disabled=cur===0;$('next').disabled=cur===N-1;
   $('play').textContent=playing?'❚❚':'▶';$('play').disabled=cur===0;
@@ -520,7 +626,7 @@ function setXray(on){xray=on;document.documentElement.classList.toggle('xray',on
 $('xr').onclick=()=>setXray(!xray);
 // intro-guide
 const realSteps=STEPS.length-1;
-$('introSteps').textContent=`Rälsen monteras i ${realSteps} steg. I varje steg ser du vilka delar som behövs, var de sitter och hur de monteras. Upprepade moment visas först en gång på nära håll, sedan resten i översikt.`;
+$('introSteps').textContent=`Guiden har två avsnitt, rälsen och sågvagnen, totalt ${realSteps} steg. I varje steg ser du vilka delar som behövs, var de sitter och hur de monteras. Upprepade steg visas först en gång på nära håll, sedan resten i översikt.`;
 function placeCo(){
   const W=innerWidth,H=innerHeight;
   document.querySelectorAll('#intro .co').forEach(c=>{
