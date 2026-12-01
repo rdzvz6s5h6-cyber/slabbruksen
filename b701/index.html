@@ -468,10 +468,16 @@ const PLINE=new THREE.LineBasicMaterial({color:0x111111,toneMapped:false}),PLINE
 const FAT=!!(THREE.LineSegments2&&THREE.LineMaterial);
 const lm=(hex,w)=>FAT?new THREE.LineMaterial({color:hex,linewidth:w,toneMapped:false}):null;
 const PL=lm(0x141414,2.2),PLN=lm(0x141414,3),PLG=lm(0xbdbdbd,1.3);
+// silhuett för runda delar: en svart, bakåtvänd kopia som sticker ut några pixlar
+const silMat=(hex,px)=>new THREE.ShaderMaterial({uniforms:{c:{value:new THREE.Color(hex)},k:{value:px*0.0011}},side:THREE.BackSide,toneMapped:false,
+  vertexShader:'uniform float k;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*normal);mv.xyz+=n*(-mv.z)*k;gl_Position=projectionMatrix*mv;}',
+  fragmentShader:'uniform vec3 c;void main(){gl_FragColor=vec4(c,1.);}'});
+const PS=silMat(0x141414,1.6),PSN=silMat(0x141414,2.2),PSG=silMat(0xbdbdbd,1);
 function lineRes(){if(!FAT)return;const w=host.clientWidth,h=host.clientHeight;[PL,PLN,PLG].forEach(m=>m.resolution.set(w,h))}
 const EDGE=new THREE.LineBasicMaterial({color:0xee6a24,transparent:true,opacity:1,depthTest:false});EDGE.color.convertSRGBToLinear();GHOST.color.convertSRGBToLinear();
 objs.forEach(e=>e.o.traverse(c=>{if(c.isMesh&&!c.userData.isPline&&!c.userData.edge){const eg=new THREE.EdgesGeometry(c.geometry,30);const l=new THREE.LineSegments(eg,EDGE);l.renderOrder=2;l.visible=false;l.raycast=()=>{};c.add(l);c.userData.edge=l;
-  if(FAT){const g2=new THREE.LineSegmentsGeometry().fromEdgesGeometry(eg);const f=new THREE.LineSegments2(g2,PL);f.userData.isPline=true;f.visible=false;f.raycast=()=>{};c.add(f);c.userData.pline=f}}}));
+  if(FAT){const g2=new THREE.LineSegmentsGeometry().fromEdgesGeometry(eg);const f=new THREE.LineSegments2(g2,PL);f.userData.isPline=true;f.visible=false;f.raycast=()=>{};c.add(f);c.userData.pline=f}
+  if(c.geometry.type==='CylinderGeometry'){const h=new THREE.Mesh(c.geometry,PS);h.userData.isPline=true;h.visible=false;h.raycast=()=>{};c.add(h);c.userData.sil=h}}}));
 const newParts=s=>objs.filter(q=>q.track.some(k=>k.s===s));
 let cur=0,t=1,playing=false,camFrom=null,camT=1,pulse=0;
 const ease=x=>x<.5?2*x*x:1-(-2*x+2)**2/2;
@@ -496,6 +502,7 @@ function apply(){
     const mode=ch.some(e=>e.isNew)?'glow':(ch.some(e=>e.ref)?'base':(cur>0&&own.first<cur?'ghost':'base'));
     const ed=c.userData.edge;
     if(xray&&c.userData.pline)c.userData.pline.visible=false;
+    if(c.userData.sil){c.userData.sil.visible=!xray;c.userData.sil.material=mode==='glow'?PSN:mode==='ghost'?PSG:PS}
     if(xray){c.material=mode==='glow'?XRN:mode==='ghost'?XRD:XR;ed.visible=true;ed.material=mode==='glow'?EDGE:mode==='ghost'?XEDGED:XEDGE}
     else{c.material=mode==='glow'?PNEW:PFILL;const pl=c.userData.pline;if(pl){ed.visible=false;pl.visible=true;pl.material=mode==='glow'?PLN:mode==='ghost'?PLG:PL}else{ed.visible=true;ed.material=mode==='ghost'?PLINEG:PLINE}}
   });
