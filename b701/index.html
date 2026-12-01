@@ -90,6 +90,8 @@ label.chk input{width:20px;height:20px;accent-color:var(--acc)}
 #pick{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + var(--sb));z-index:3;background:var(--panel);border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.2);padding:8px 12px;font-size:14px;max-width:min(420px,80vw);display:none}
 #pick b{display:block}
 html.xray{color-scheme:dark;--bg:#060a10}
+html:not(.xray){color-scheme:light;--bg:#ffffff}
+html:not(.xray) body{background:#fff}
 html.xray body{background:radial-gradient(ellipse at 50% 45%,#0f1a28 0%,#060a10 70%)}
 #xr{position:fixed;top:calc(10px + var(--st));right:calc(10px + var(--sr));z-index:6;height:44px;padding:0 14px;border-radius:22px;border:0;background:var(--panel);box-shadow:0 2px 10px rgba(0,0,0,.18);font:600 14px Barlow,sans-serif;display:flex;align-items:center;gap:6px}
 #xr i{width:14px;height:14px;border-radius:50%;background:linear-gradient(90deg,#9fd3ff 50%,#c9cdd1 50%);box-shadow:0 0 0 1px var(--line)}
@@ -172,7 +174,7 @@ html.xray body{background:radial-gradient(ellipse at 50% 45%,#0f1a28 0%,#060a10 
   <div class="co left" data-t="tipsTab"><b>Tips</b>Svep höger för råd och varningar.</div>
   <div class="co right" data-t="fbTab"><b>Feedback</b>Svep vänster om något inte stämmer.</div>
   <div class="co down" data-t="bar"><b>Steget</b>Vad du ska göra. ▶ spelar upp, reglaget spolar.</div>
-  <div class="co up" data-t="xr"><b>Vy</b>Växla mellan röntgen och verkliga material.</div>
+  <div class="co up" data-t="xr"><b>Vy</b>Växla mellan röntgen och pappersvy.</div>
   <div class="co down" data-t="next"><b>Nästa</b>Pilarna byter steg.</div>
 </div>
 <div id="rot"><div><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4"><rect x="30" y="15" width="40" height="70" rx="6"/><path d="M78 40a28 28 0 0 1-8 36M74 76h-8v-8"/></svg><h2>Vrid telefonen</h2><p class="tag">Guiden fungerar bäst liggande.</p><button class="btn" id="rotOk">Fortsätt ändå</button></div></div>
@@ -180,6 +182,9 @@ html.xray body{background:radial-gradient(ellipse at 50% 45%,#0f1a28 0%,#060a10 
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/lines/LineSegmentsGeometry.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/lines/LineMaterial.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/lines/LineSegments2.js"></script>
 <script>
 {
 // ---------- innehåll ----------
@@ -456,14 +461,23 @@ function fres(hex,a0,a1){return new THREE.ShaderMaterial({uniforms:{c:{value:new
 const XR=fres(0x6fb8ff,.05,.5),XRD=fres(0x3a6a9a,.02,.22),XRN=fres(0xff8a3d,.12,.8);
 const XEDGE=new THREE.LineBasicMaterial({color:0xbfe3ff,transparent:true,opacity:.75,toneMapped:false}),XEDGED=new THREE.LineBasicMaterial({color:0x4f86b8,transparent:true,opacity:.35,toneMapped:false});
 let xray=true;try{xray=localStorage.getItem('b701-xray')!=='0'}catch(e){}
+// pappersvy: vita ytor, svarta konturer som på en tryckt manual
+const pf=(hex)=>new THREE.MeshBasicMaterial({color:hex,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1,toneMapped:false});
+const PFILL=pf(0xffffff),PNEW=pf(0xf6a66f);
+const PLINE=new THREE.LineBasicMaterial({color:0x111111,toneMapped:false}),PLINEG=new THREE.LineBasicMaterial({color:0xc4c4c4,toneMapped:false});
+const FAT=!!(THREE.LineSegments2&&THREE.LineMaterial);
+const lm=(hex,w)=>FAT?new THREE.LineMaterial({color:hex,linewidth:w,toneMapped:false}):null;
+const PL=lm(0x141414,2.2),PLN=lm(0x141414,3),PLG=lm(0xbdbdbd,1.3);
+function lineRes(){if(!FAT)return;const w=host.clientWidth,h=host.clientHeight;[PL,PLN,PLG].forEach(m=>m.resolution.set(w,h))}
 const EDGE=new THREE.LineBasicMaterial({color:0xee6a24,transparent:true,opacity:1,depthTest:false});EDGE.color.convertSRGBToLinear();GHOST.color.convertSRGBToLinear();
-objs.forEach(e=>e.o.traverse(c=>{if(c.isMesh&&!c.userData.edge){const l=new THREE.LineSegments(new THREE.EdgesGeometry(c.geometry,30),EDGE);l.renderOrder=2;l.visible=false;l.raycast=()=>{};c.add(l);c.userData.edge=l}}));
+objs.forEach(e=>e.o.traverse(c=>{if(c.isMesh&&!c.userData.isPline&&!c.userData.edge){const eg=new THREE.EdgesGeometry(c.geometry,30);const l=new THREE.LineSegments(eg,EDGE);l.renderOrder=2;l.visible=false;l.raycast=()=>{};c.add(l);c.userData.edge=l;
+  if(FAT){const g2=new THREE.LineSegmentsGeometry().fromEdgesGeometry(eg);const f=new THREE.LineSegments2(g2,PL);f.userData.isPline=true;f.visible=false;f.raycast=()=>{};c.add(f);c.userData.pline=f}}}));
 const newParts=s=>objs.filter(q=>q.track.some(k=>k.s===s));
 let cur=0,t=1,playing=false,camFrom=null,camT=1,pulse=0;
 const ease=x=>x<.5?2*x*x:1-(-2*x+2)**2/2;
 // varje mesh får sin kedja av poster: ägaren först, sedan överordnade grupper
 objs.forEach(e=>e.o.userData.entry=e);
-objs.forEach(e=>e.o.traverse(c=>{if(!c.isMesh||c.userData.chain)return;const ch=[];let p=c;while(p){if(p.userData.entry)ch.push(p.userData.entry);p=p.parent}c.userData.chain=ch}));
+objs.forEach(e=>e.o.traverse(c=>{if(!c.isMesh||c.userData.isPline||c.userData.chain)return;const ch=[];let p=c;while(p){if(p.userData.entry)ch.push(p.userData.entry);p=p.parent}c.userData.chain=ch}));
 const meshes=[];scene.traverse(c=>{if(c.isMesh&&c.userData.chain)meshes.push(c)});
 function apply(){
   const eff=cur===0?99:cur,np=newParts(cur),of=STEPS[cur].of;
@@ -481,8 +495,9 @@ function apply(){
     const ch=c.userData.chain,own=ch[0];
     const mode=ch.some(e=>e.isNew)?'glow':(ch.some(e=>e.ref)?'base':(cur>0&&own.first<cur?'ghost':'base'));
     const ed=c.userData.edge;
+    if(xray&&c.userData.pline)c.userData.pline.visible=false;
     if(xray){c.material=mode==='glow'?XRN:mode==='ghost'?XRD:XR;ed.visible=true;ed.material=mode==='glow'?EDGE:mode==='ghost'?XEDGED:XEDGE}
-    else{c.material=mode==='ghost'?GHOST:c.userData.base;ed.visible=mode==='glow';ed.material=EDGE}
+    else{c.material=mode==='glow'?PNEW:PFILL;const pl=c.userData.pline;if(pl){ed.visible=false;pl.visible=true;pl.material=mode==='glow'?PLN:mode==='ghost'?PLG:PL}else{ed.visible=true;ed.material=mode==='ghost'?PLINEG:PLINE}}
   });
 }
 // kameran räknas fram per steg: alltid snett ovanifrån (45° runt, 40° upp) och så att allt som är nytt i steget får plats
@@ -640,8 +655,8 @@ $('fbSend').onclick=async()=>{
 })();
 
 // röntgen / verklig vy
-function setXray(on){xray=on;document.documentElement.classList.toggle('xray',on);$('xrT').textContent=on?'Verklig vy':'Röntgen';$('xr').setAttribute('aria-pressed',on);
-  grid.material.color.set(on?0x1d3550:0xb9c0c6);grid.material.opacity=on?.38:.4;scene.environment=on?null:envTex;try{localStorage.setItem('b701-xray',on?'1':'0')}catch(e){}apply()}
+function setXray(on){xray=on;document.documentElement.classList.toggle('xray',on);$('xrT').textContent=on?'Pappersvy':'Röntgen';$('xr').setAttribute('aria-pressed',on);
+  grid.visible=on;grid.material.color.set(on?0x1d3550:0xb9c0c6);grid.material.opacity=on?.38:.4;scene.environment=on?null:envTex;try{localStorage.setItem('b701-xray',on?'1':'0')}catch(e){}apply()}
 $('xr').onclick=()=>setXray(!xray);
 // intro-guide
 const realSteps=STEPS.length-1;
@@ -676,7 +691,7 @@ if(!rotOk)rot.classList.add('show');
 $('rotOk').onclick=()=>{rot.classList.remove('show');try{sessionStorage.setItem('b701-rot','1')}catch(e){}};
 
 // ---------- loop ----------
-function size(){const w=host.clientWidth,h=host.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+function size(){const w=host.clientWidth,h=host.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();lineRes()}
 new ResizeObserver(size).observe(host);size();
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 {size();const fr=frameStep();if(fr){cam.position.copy(fr[0]);ctl.target.copy(fr[1])}}
